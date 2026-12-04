@@ -1,15 +1,28 @@
 # Explaining Get it to a judge
 
-“My order is at the main gate, but I’m in class. Another student is already walking past. Get it helps us agree on who will collect it and where we’ll meet.” The requester checks the order can be collected by someone else. The volunteer picks it up directly from the rider at the main gate. The requester confirms after they receive it at the public meeting point.
+“My lunch is at the main gate, but I’m in class. A classmate already walking past can collect it from the rider and meet me at the library entrance.” That second student volunteers time. The requester confirms when the order actually reaches them.
 
-**Why are there two handover buttons?** A volunteer holding the order is different from a requester holding it. Recording the first pickup prevents a second person being sent for an item that has already left the gate. Confirmation records one act of service. If nobody confirms, the system keeps that uncertainty visible.
+## Try it in about two minutes
 
-**How can a judge play both people?** The proposed demo runs on the judge’s device. Switch person changes whose view appears. Reset restores fictional names and orders. No one is called or messaged. The same screens can later ask a server for data by using a different adapter, the small part that reads and saves a request.
+1. Open the pickup board as Anu. The dismissible Start here hint explains the five actions. There is already an open lunch to explore. To try the full journey, select Post a pickup, choose an item, arrival window and public meeting point, tick eligibility and post.
+2. Keep the detail screen open and switch to Kavin. Read the delivery-code safety card and accept. The two fictional participants now see the other’s pretend phone number. Call and WhatsApp are disabled. Contact visibility also depends on both profiles’ sharing preferences.
+3. Mark Collected at gate when the rider gives Kavin the parcel. Mark Handed over after Kavin meets Anu. My requests and My fetches each lead back to the timeline.
+4. Switch to Anu and confirm receipt. The contact card disappears. Send a preset thank-you, then switch to Kavin and open Profile to see the First fetch badge. Opt in and open Leaderboard to see the monthly entry.
 
-**What if two students tap at once?** The server asks the database to assign the order only while it is still open. One change wins. The other student sees that someone has already claimed it. A retry after a poor connection cannot award a second credit.
+## What the screens remember
 
-**What does “verified” mean?** In the proposed test backend, Google proves control of a college account and the app checks the verified email and allowed hosted domain. The rider still decides whether to release the order. For an eligible delivery, the requester may call the matched volunteer at the gate if the provider allows a delivery code to be shared. Codes never enter the app.
+The browser starts with 15 fictional students and 12 sample pickups. Priority and closing time determine board ordering. Filters narrow the board by item and meeting point. No reason is collected for priority. The landing shows starting sample totals. The board counts current open pickups and credited handovers. The share link on an open pickup contains only the generic board URL. It opens WhatsApp only when the visitor chooses to share.
 
-**Why can the demo stay online if the backend is busy?** The host sends ready-made page files. Only the separate account-based mode needs a server and database. The judge can finish the fictional example without signing in. All counters shown in the public entry describe sample activity.
+Each action checks the current person, request state and time before changing the local record. A volunteer can release before collection. Once collected, a missed handover goes to review so nobody else gets sent for it. Unconfirmed handovers close after 12 hours without credit.
 
-Phase 1 implements the landing, preview and shared rules. The working demo is due in Phase 2. Later phase reports will distinguish what the student built, measured and demonstrated.
+A ledger records credited handovers. One requester–volunteer pair can earn one per India calendar day and each volunteer can earn up to three per day. All-time milestones are 1, 5, 10 and 25. Revoked credits disappear from current recognition. The leaderboard counts opt-in volunteers’ valid credits in the current India calendar month.
+
+Open a matched pickup and choose Report a problem to submit a preset reason. An active dispute hides both numbers. Switch to Meera, choose Reports, and open the case. A coordinator can block the reported student, review remaining custody and close with or without credit. Blocking prevents participation and removes contact access. The Safety screen explains eligibility, public handover and the code rule. The app never asks for a code.
+
+Switch person changes the viewpoint and preserves the selected pickup. Reset asks for confirmation, starts again as Anu and generates all sample dates relative to the new reset time. Changes live in browser storage on this device. If storage is unavailable, the current demo session works in memory. Use a private window or Reset to rehearse from a clean board.
+
+## What runs where
+
+Cloudflare can serve the built HTML, JavaScript, CSS and bundled fonts as static files. Once those files load, nothing in the demo lifecycle needs network access. The optional outbound share link is separate. Each browser has its own copy of the fictional campus. A judge can play every role alone. Google sign-in, shared live records and server-enforced permissions belong to the optional Phase 3 backend. A real pilot also needs operator verification.
+
+The Playwright test drives the built website in an isolated Chrome context, blocks API and external requests, switches offline and checks post through badge, thanks, opt-in recognition, reporting, blocking and reset. The mobile gallery records the same run. [375 px screenshots](screenshots/README.md) · [Deployment steps](DEPLOY.md).

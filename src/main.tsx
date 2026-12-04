@@ -8,6 +8,8 @@ import '@fontsource/spectral/latin-600.css'
 import { brand } from './config/brand'
 import { GateIllustration } from './GateIllustration'
 import './style.css'
+import { DemoApp } from './demo/Demo'
+import { seed } from './demo/model'
 
 for (const [key, value] of Object.entries(brand.colors)) {
   document.documentElement.style.setProperty('--' + key, value)
@@ -26,6 +28,7 @@ const steps = [
 ]
 
 function Landing() {
+  const sample = seed()
   return <>
     <section className="hero wrap">
       <div className="intro">
@@ -40,18 +43,9 @@ function Landing() {
       <h2>How a pickup works</h2>
       <ol className="steps">{steps.map(([title, body], i) => <li key={title}><span className="stepnum">0{i + 1}</span><div><h3>{title}</h3><p>{body}</p></div></li>)}</ol>
     </div></section>
+    <p className="wrap metrics">Sample campus activity · {sample.people.length} fictional students · {sample.tasks.length} pickups</p>
     <section className="wrap privacy"><h2>A little time, freely given.</h2><p>Volunteer on a walk you’re already making. Only the matched pair can see contact details during a pickup. The demo uses fictional students.</p></section>
   </>
-}
-
-function DemoPreview() {
-  return <section className="wrap interior">
-    <p className="theme">Demo preview · fictional data</p><h1>A pickup at the gate</h1>
-    <p className="lede">A student is in class when their lunch arrives. Follow the two meetings that get it to them.</p>
-    <article className="ticket"><div className="ticketHead"><h2>Sealed meal</h2><span>Sample request</span></div>
-      <dl><dt>Collect from rider</dt><dd>Main gate</dd><dt>Meet requester</dt><dd>Library entrance</dd><dt>Arrival window</dt><dd>12:30–12:45 pm IST</dd></dl>
-    </article><p>This read-only preview shows the pickup route. Interactive pickups arrive in the next phase.</p><Link className="plain" to="/">Back to home</Link>
-  </section>
 }
 
 function Message({ missing = false }: {missing?: boolean}) {
@@ -61,11 +55,11 @@ function Message({ missing = false }: {missing?: boolean}) {
 function App() {
   const { pathname } = useLocation()
   useEffect(() => {
-    document.title = brand.name + ' · ' + (pathname === '/' ? 'Campus volunteers' : pathname === '/demo' ? 'Demo preview' : pathname === '/app' ? 'Campus sign-in' : 'Page not found')
+    document.title = brand.name + ' · ' + (pathname === '/' ? 'Campus volunteers' : pathname.startsWith('/demo') ? 'Campus demo' : pathname === '/app' ? 'Campus sign-in' : 'Page not found')
     window.scrollTo(0, 0)
   }, [pathname])
-  return <><a className="skip" href="#main">Skip to content</a><header><div className="wrap bar"><Link to="/" className="wordmark"><Mark/>{brand.name}</Link><nav aria-label="Main navigation"><Link to="/demo">Demo preview</Link></nav></div></header>
-    <main id="main" tabIndex={-1}><Routes><Route path="/" element={<Landing/>}/><Route path="/demo" element={<DemoPreview/>}/><Route path="/app" element={<Message/>}/><Route path="*" element={<Message missing/>}/></Routes></main>
+  return <><a className="skip" href="#main">Skip to content</a><header><div className="wrap bar"><Link to="/" className="wordmark"><Mark/>{brand.name}</Link><nav aria-label="Main navigation"><Link to="/demo">Pickup demo</Link></nav></div></header>
+    <main id="main" tabIndex={-1}><Routes><Route path="/" element={<Landing/>}/><Route path="/demo/*" element={<DemoApp/>}/><Route path="/app" element={<Message/>}/><Route path="*" element={<Message missing/>}/></Routes></main>
     <footer className="wrap"><Link className="wordmark" to="/"><Mark/>{brand.name}</Link><span>Student volunteer project</span></footer></>
 }
 

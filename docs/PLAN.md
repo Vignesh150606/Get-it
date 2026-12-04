@@ -45,7 +45,7 @@ Serve /demo as static files with no API calls. For stretch prefer manual refresh
 | Phase | Target IST | Deliverable and checks |
 |---|---|---|
 | 1 | Dec 6 | Scaffold, brand, design system, landing and routing. Shared state machine, validation, contact visibility, credit and recognition rules. Focused Vitest tests, lint, type-check, build and 375 px browser check. |
-| 2 | Dec 9 | All main demo screens, contact reveal, switch/reset, credit badge and opt-in board. One Playwright post-to-badge happy path. Deploy static demo to a free public no-card URL and verify in a private window. This is the submission fallback. |
+| 2 | Dec 9 | All main demo screens, contact reveal, switch/reset, credit badge and opt-in board. One Playwright post-to-badge happy path. Prepare no-card static deployment instructions for the developer. Verify the build in a private local preview with API calls blocked. The developer publishes and checks the public URL. This is the submission fallback. |
 | 3 · stretch | Dec 12 | Worker/D1, Google login, coordinator actions and CSV. Verify sign-in, race and privacy with test identities. Drop backend if unfinished by Dec 12. |
 | 4 | Dec 14 | Accessibility, privacy and safety pages, optional native-reviewed Tamil, DEPLOY.md and submission checklist. Verify mobile and logged-out public link. |
 
