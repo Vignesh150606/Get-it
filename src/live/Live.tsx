@@ -4,6 +4,7 @@ import { api,liveAdapter } from './api'
 import type { Card,RequestFields,Scope } from '../domain/adapter'
 import { mainGate,type Action } from '../domain/rules'
 import { SafetyCard } from '../demo/Detail'
+import { Situations } from '../Volunteer'
 import { brand } from '../config/brand'
 import { Empty,Icon,ItemBadge,PickupSummary,PlaceSelect,Route,StatusChip,Track,initial,when,type IconName } from '../ui'
 import '../app.css'
@@ -11,7 +12,7 @@ import '../app.css'
 type Me={id:string,name:string,email:string,phone:string,digitalId:string,profile:boolean,shareContact:boolean,coordinator:boolean}
 type Detail=Card & {owner:boolean,helper:boolean,confirmable:boolean,contact:{name:string,phone:string}|null}
 type Case={id:string,task:string,reason:string,closed:number}
-type View='intro'|'board'|'create'|'detail'|'profile'|'edit'|'admin'
+type View='intro'|'board'|'create'|'detail'|'profile'|'edit'|'admin'|'learn'
 type Gis={accounts:{id:{initialize:(config:{client_id:string,nonce:string,callback:(r:{credential:string})=>void})=>void,prompt:(cb:(n:{isNotDisplayed:()=>boolean,isSkippedMoment:()=>boolean})=>void)=>void,renderButton:(el:HTMLElement,opts:object)=>void}}}
 declare global {interface Window {google?:Gis}}
 async function googleLibrary(){
@@ -172,14 +173,16 @@ export function Live(){
       <article className="identity"><span className="avatar" aria-hidden="true">{initial(me.name)}</span><span><strong>{me.name}</strong><small>{me.email}</small></span></article>
       <dl className="facts"><div><dt>Mobile</dt><dd>{me.phone}</dd></div><div><dt>Digital ID</dt><dd>{me.digitalId||'Not in this address'}</dd></div><div><dt>Number shared with your match</dt><dd>{me.shareContact?'Yes':'No'}</dd></div></dl>
       <button className="button block" onClick={()=>go('edit')}>Edit details</button>
-      <nav className="menu" aria-label="Account links">{[['/safety','Pickup safety'],['/privacy','Privacy'],['/terms','Terms']].map(([to,label])=><Link key={to} to={to}>{label}<Icon name="next" size={18}/></Link>)}</nav>
+      <nav className="menu" aria-label="Account links"><button onClick={()=>go('learn')}>What would you do?<Icon name="next" size={18}/></button>{[['/safety','Pickup safety'],['/privacy','Privacy'],['/terms','Terms']].map(([to,label])=><Link key={to} to={to}>{label}<Icon name="next" size={18}/></Link>)}</nav>
       <div className="row">{command('Sign out',async()=>{await api('logout',{});setMe(null);setItem(null);setRows([]);setCases([]);setGoogleReady(false);show('board')})}
       <button className="danger" onClick={()=>setConfirmDelete(v=>!v)}>Delete account</button>{confirmDelete&&command('Confirm permanent deletion',async()=>{await api('delete',{});setConfirmDelete(false);await load()},'danger solid')}</div></>}
     {view==='board' && me.profile && <><div className="titleRow"><h1>{titles[scope]}</h1><button className="iconButton" aria-label="Refresh" disabled={busy} onClick={()=>void run(()=>load(scope))}><Icon name="refresh"/></button></div>
+      {scope==='open'&&<button className="learnCard" onClick={()=>go('learn')}><span><strong>What would you do?</strong><small>Four quick moments every volunteer meets</small></span><Icon name="next" size={20}/></button>}
       <div className="cards">{rows.map(t=><button className="pickup" key={t.id} onClick={()=>void run(()=>open(t.id))}><PickupSummary t={t}/></button>)}</div>
       {!rows.length&&!error&&!busy&&<Empty title={scope==='open'?'No open pickups right now':scope==='mine'?'You haven’t asked for a pickup yet':'You haven’t fetched anything yet'}><p>{scope==='fetches'?'Open the board and accept a pickup on your way past the gate.':'Post one and a free student can bring it from the main gate.'}</p></Empty>}
       {rows.length>=size&&size<most&&<div className="row">{command('Show more',more)}</div>}
       <button className="button fab" onClick={()=>go('create')}><Icon name="plus" size={20}/>Post a pickup</button></>}
+    {view==='learn'&&<><button className="back" onClick={()=>void run(()=>load(scope))}><Icon name="back" size={18}/>Back</button><h1>What would you do?</h1><p className="hint">Helping someone is simple until plans change. Pick an answer for each moment.</p><Situations/></>}
     {view==='create'&&<><button className="back" onClick={()=>void run(()=>load(scope))}><Icon name="back" size={18}/>Back</button><h1>Post a pickup</h1><form className="panel form" onSubmit={post}>
       <fieldset className="choices"><legend>What are you expecting?</legend>{items.map((s,i)=><label key={s}><input type="radio" name="item" value={s} defaultChecked={!i}/><ItemBadge item={s}/><span>{s}</span></label>)}</fieldset>
       <PlaceSelect label="Collect from" name="source" initial={mainGate}/>

@@ -99,10 +99,16 @@
 .avatar { display: grid; place-items: center; width: 52px; height: 52px; flex-shrink: 0; border-radius: 50%; background: var(--crimson); color: white; font-size: 22px; font-weight: 700; }
 .facts, .menu { margin-block: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
 .facts > div { display: flex; justify-content: space-between; gap: 16px; padding: 13px 16px; }
-.facts > div + div, .menu a + a { border-top: 1px solid var(--line); }
+.facts > div + div, .menu > * + * { border-top: 1px solid var(--line); }
 .facts dt { color: var(--muted); }
 .facts dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
 .menu { display: flex; flex-direction: column; }
+.desk .menu button { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 16px; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; }
+.menu button:focus-visible { outline-offset: -3px; }
+.learnCard { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; margin-bottom: 14px; padding: 14px 16px; border: 0; border-radius: 18px; background: var(--mint); color: var(--ink); text-align: left; }
+.learnCard strong { display: block; font-size: 16px; }
+.learnCard small { display: block; font-size: 13.5px; }
+.desk .situations { grid-template-columns: 1fr; margin-top: 14px; }
 .desk .menu a { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 16px; font-weight: 600; text-decoration: none; }
 .menu a:focus-visible { outline-offset: -3px; }
 

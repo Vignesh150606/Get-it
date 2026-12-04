@@ -10,7 +10,7 @@ test('mobile routes expose labelled controls, keyboard focus and pickup status',
   await page.keyboard.press('Enter')
   await expect(page.getByRole('main')).toBeFocused()
   expect(await page.evaluate(()=>getComputedStyle(document.documentElement).scrollBehavior)).toBe('auto')
-  for(const path of ['/','/demo','/demo/create','/demo/profile','/demo/pickup/sample-0','/demo/leaders','/privacy','/terms','/safety','/app']){
+  for(const path of ['/','/demo','/demo/create','/demo/profile','/demo/pickup/sample-0','/demo/leaders','/privacy','/terms','/safety','/volunteer','/app']){
     await page.goto(path)
     await expect(page.locator('h1')).toBeVisible()
     const {violations}=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()
