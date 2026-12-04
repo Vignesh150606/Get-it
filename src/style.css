@@ -67,3 +67,5 @@ dd { font-weight: 600; }
   .ticket { padding: 18px; }
 }
 @media(prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.bar nav { gap: 18px; }

@@ -96,7 +96,7 @@ export function Live(){
   return <section className="desk wrap" ref={screen}><p className="theme">Campus live mode</p>
     {error && <aside role="alert" className="notice"><p>{error}</p>{returnDemo} {command('Retry',()=>load())}</aside>}
     {!me?<><h1>Campus sign-in</h1><p>Use the college Google account named in your pilot invitation.</p><Verification/>
-      <div className="panel"><button className="button" disabled={busy} onClick={()=>void run(startGoogle)}>{googleReady?'Restart Google sign-in':'Continue with Google'}</button><div id="google-button"/><p>{returnDemo}</p></div></>:
+      <div className="panel"><button className="button" disabled={busy || error.startsWith('Live mode is switched off')} onClick={()=>void run(startGoogle)}>{googleReady?'Restart Google sign-in':'Continue with Google'}</button><div id="google-button"/><p>{returnDemo}</p></div></>:
     <><div className="demoBar"><b>{me.name || 'Campus account'}</b>{command('Sign out',async()=>{await api('logout',{});setMe(null);setItem(null);setRows([]);setCases([]);setGoogleReady(false)})}</div>
     {me.profile && <nav className="demoNav" aria-label="Live screens">{(['open','mine','fetches'] as const).map((s,i)=><button key={s} className="back" disabled={busy} onClick={()=>void run(()=>load(s))}>{['Board','My requests','My fetches'][i]}</button>)}<button className="back" onClick={()=>{setItem(null);show('profile')}}>Profile</button>
     {me.coordinator&&command('Coordinator',async()=>{setItem(null);setCases(await api<Case[]>('admin/reports'));show('admin')})}</nav>}

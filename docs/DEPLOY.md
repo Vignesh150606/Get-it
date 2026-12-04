@@ -1,3 +1,12 @@
+## Current public site
+
+[Live app](https://get-it-campus-demo.get-it-campus.workers.dev/app) and [fictional demo](https://get-it-campus-demo.get-it-campus.workers.dev/demo) share one hostname. Use the checked-in wrangler.prod.jsonc to update this combined site. Its keep_vars setting preserves dashboard-managed pilot settings. The static-only commands below are for a separate fallback deployment; choose a different Worker name before using them. For the combined site, run:
+
+~~~powershell
+pnpm build
+pnpm exec wrangler deploy --config wrangler.prod.jsonc
+~~~
+
 # Publish the static demo from Windows
 
 Phase 2 prepares the build for a permanent Workers Free account. The project does not need a payment method, domain purchase, database, API keys or Google login. Use the workers.dev address included with the account. The only command below that publishes files is the final Wrangler deploy command. The project has not been deployed by the assistant.
