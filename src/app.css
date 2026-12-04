@@ -15,6 +15,8 @@
 .tab[aria-current=page] { color: var(--crimson); }
 .tab[aria-current=page] svg { background: var(--soft); }
 .tab:disabled { opacity: 1; }
+/* A coordinator has six tabs; the smallest phones need smaller labels. */
+@media(max-width: 359px) { .tabs:has(.tab:nth-child(6)) { padding-inline: 0; } .tabs:has(.tab:nth-child(6)) .tab { font-size: 9px; letter-spacing: -.01em; } .tabs:has(.tab:nth-child(6)) .tab svg { width: 40px; padding-inline: 9px; } }
 .fab { position: fixed; z-index: 21; right: 16px; bottom: calc(78px + env(safe-area-inset-bottom)); box-shadow: 0 14px 28px -10px rgb(165 44 65 / .65); }
 
 .titleRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -99,16 +101,10 @@
 .avatar { display: grid; place-items: center; width: 52px; height: 52px; flex-shrink: 0; border-radius: 50%; background: var(--crimson); color: white; font-size: 22px; font-weight: 700; }
 .facts, .menu { margin-block: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
 .facts > div { display: flex; justify-content: space-between; gap: 16px; padding: 13px 16px; }
-.facts > div + div, .menu > * + * { border-top: 1px solid var(--line); }
+.facts > div + div, .menu a + a { border-top: 1px solid var(--line); }
 .facts dt { color: var(--muted); }
 .facts dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
 .menu { display: flex; flex-direction: column; }
-.desk .menu button { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 16px; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; }
-.menu button:focus-visible { outline-offset: -3px; }
-.learnCard { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; margin-bottom: 14px; padding: 14px 16px; border: 0; border-radius: 18px; background: var(--mint); color: var(--ink); text-align: left; }
-.learnCard strong { display: block; font-size: 16px; }
-.learnCard small { display: block; font-size: 13.5px; }
-.desk .situations { grid-template-columns: 1fr; margin-top: 14px; }
 .desk .menu a { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 16px; font-weight: 600; text-decoration: none; }
 .menu a:focus-visible { outline-offset: -3px; }
 

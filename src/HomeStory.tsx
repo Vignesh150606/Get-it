@@ -1,6 +1,5 @@
 /** Home page sections about volunteering, with original illustrations in the style of the gate picture. */
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
 
 const ink = '#283e33', skin = '#c9966e', hair = '#273b32', trousers = '#344e40', cream = '#f6edd8', card = '#d9ab72'
 const lines = { stroke: ink, strokeWidth: 3, strokeLinejoin: 'round', strokeLinecap: 'round' } as const
@@ -28,7 +27,7 @@ const Student = ({ shirt }: { shirt: string }) => <g {...lines}>
   <path d="m341 182 1 21 24 1 8-3 4 6-9 5-31 1q-7-1-8-9l-2-14" fill={skin}/>
 </g>
 
-export function FavourArt() {
+function FavourArt() {
   return <svg viewBox="0 0 560 400" role="img" aria-label="One student handing a parcel to another">
     <rect width="560" height="400" fill="var(--mint)"/>
     <circle cx="280" cy="150" r="108" fill="#ffdfa3"/>
@@ -152,7 +151,6 @@ export function NextSteps() {
       <h2>Where it can take you next</h2>
       <p>If you enjoy helping, take a bigger step.</p>
       <ol>{journey.map(stop => <li key={stop.title}><Medal label={stop.title}>{stop.art}</Medal><div><h3>{stop.title}</h3><p>{stop.body}</p></div></li>)}</ol>
-      <Link className="button" to="/volunteer">Try: what would you do?</Link>
     </section>
   </>
 }

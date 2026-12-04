@@ -13,7 +13,6 @@ import { Live } from './live/Live'
 import { Terms, Safety } from './Policies'
 import { Privacy } from './live/Privacy'
 import { Install } from './Install'
-import { Volunteer } from './Volunteer'
 import { FavourStory, NextSteps } from './HomeStory'
 import { seed } from './demo/model'
 
@@ -70,12 +69,12 @@ function App() {
   useEffect(() => {
     if (previousPath.current !== pathname) document.getElementById('main')?.focus({preventScroll:true})
     previousPath.current = pathname
-    document.title = brand.name + ' · ' + (pathname === '/' ? 'Campus volunteers' : pathname.startsWith('/demo') ? 'Campus demo' : pathname === '/app' ? 'Campus live mode' : pathname === '/privacy' ? 'Privacy' : pathname === '/safety' ? 'Safety' : pathname === '/volunteer' ? 'Volunteer' : pathname === '/terms' ? 'Terms' : 'Page not found')
+    document.title = brand.name + ' · ' + (pathname === '/' ? 'Campus volunteers' : pathname.startsWith('/demo') ? 'Campus demo' : pathname === '/app' ? 'Campus live mode' : pathname === '/privacy' ? 'Privacy' : pathname === '/safety' ? 'Safety' : pathname === '/terms' ? 'Terms' : 'Page not found')
     window.scrollTo(0, 0)
   }, [pathname])
   return <><a className="skip" href="#main">Skip to content</a><header><div className={'wrap bar' + (inApp ? ' compact' : '')}><Link to="/" className="wordmark"><Mark/>{brand.name}</Link><nav aria-label="Main navigation">{pathname !== '/app' && <Link to="/app">Live app</Link>}{!inDemo && <Link to="/demo">Try demo</Link>}</nav></div></header>
-    <main id="main" tabIndex={-1}><Routes><Route path="/" element={<Landing/>}/><Route path="/demo/*" element={<DemoApp/>}/><Route path="/app" element={<Live/>}/><Route path="/terms" element={<Terms/>}/><Route path="/safety" element={<Safety/>}/><Route path="/volunteer" element={<Volunteer/>}/><Route path="/privacy" element={<Privacy/>}/><Route path="*" element={<Message missing/>}/></Routes></main>
-    <Install show={pathname === '/'}/><footer className={'wrap' + (inApp ? ' slim' : '')}>{!inApp && <Link className="wordmark" to="/"><Mark/>{brand.name}</Link>}<nav aria-label="Project information"><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><Link to="/safety">Safety</Link><Link to="/volunteer">Volunteer</Link></nav>{!inApp && <span>Student volunteer project</span>}</footer></>
+    <main id="main" tabIndex={-1}><Routes><Route path="/" element={<Landing/>}/><Route path="/demo/*" element={<DemoApp/>}/><Route path="/app" element={<Live/>}/><Route path="/terms" element={<Terms/>}/><Route path="/safety" element={<Safety/>}/><Route path="/privacy" element={<Privacy/>}/><Route path="*" element={<Message missing/>}/></Routes></main>
+    <Install show={pathname === '/'}/><footer className={'wrap' + (inApp ? ' slim' : '')}>{!inApp && <Link className="wordmark" to="/"><Mark/>{brand.name}</Link>}<nav aria-label="Project information"><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><Link to="/safety">Safety</Link></nav>{!inApp && <span>Student volunteer project</span>}</footer></>
 }
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register('/sw.js').catch(()=>{})

@@ -4,6 +4,7 @@ import { mainGate, placeGroups, type Status } from './domain/rules'
 import { date, names, time } from './demo/model'
 
 const paths = {
+  home: 'M4 11l8-7 8 7M6 10v10h4v-6h4v6h4V10',
   board: 'M4 5h16M4 12h16M4 19h10',
   requests: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8',
   fetches: 'M13 5.5a1.5 1.5 0 1 0 0-.01M11 21l2-6-3-3 2-4 3 3 3 1M8 13l1-4 3-1M13 15l3 6',
