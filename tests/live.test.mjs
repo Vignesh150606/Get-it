@@ -25,6 +25,13 @@ test('verified personal accounts and uninvited college accounts get actionable e
   assert.equal(uninvited.status,403)
   assert.match((await uninvited.json()).error,/named testers/)
 })
+test('only an exactly listed Gmail address may sign in without a college domain',async()=>{
+  const personal=email=>env.login(email,{email,hd:undefined})
+  assert.equal((await personal('listed.tester@gmail.com')).status,200)
+  assert.equal((await personal('stranger@gmail.com')).status,401)
+  assert.equal((await personal('listed.tester@elsewhere.invalid')).status,401)
+  assert.equal((await env.login('wrong-domain',{email:'listed.tester@gmail.com',hd:'other.invalid'})).status,401)
+})
 test('two simultaneous accepts have one winner; only the matched detail reveals contact',async()=>{
   const id=await env.post(owner)
   assert.equal((await (await env.call('requests/'+id,helper)).json()).contact,null)
@@ -77,7 +84,7 @@ test('logout, coordinator block and deletion revoke existing sessions and person
   assert.deepEqual(await env.db.prepare('SELECT email,phone,digitalId,deleted FROM users WHERE id=?').bind(user.id).first(),{email:null,phone:'',digitalId:'',deleted:1})
 })
 test('unset operator settings fail closed with a clear message instead of crashing',async()=>{
-  for(const name of ['GOOGLE_CLIENT_ID','ALLOWED_EMAIL_DOMAINS','TESTER_EMAILS']){
+  for(const name of ['GOOGLE_CLIENT_ID','TESTER_EMAILS']){
     const partial=await runtime({omit:[name]})
     try{
       await partial.enable()

@@ -9,7 +9,7 @@
 | Overridden | Contact on after affirmative signup consent, visible on profile and hidden on dispute/block. Demo phones are fake and contact buttons inert. |
 | Overridden | Restore priority without a reason, user-initiated WhatsApp sharing, ledger badges at 1/5/10/25 and opt-in monthly rankings. |
 | Overridden | Lazy cleanup. Deploy the standalone public demo by Phase 2, Dec 9. |
-| Modified | Hosted domain and verified email, no roster. Coordinator config email list. Privacy page flags operator verification for real pilots. Optional Digital ID in private coordinator export. |
+| Modified | Allowed college hosted domain, or a Gmail address listed exactly by the operator, with verified email. No roster. Coordinator config email list. Privacy page flags operator verification for real pilots. Optional Digital ID in private coordinator export. |
 | Simplified | Signed nonce cookie, count credit caps in confirm batch, conditional accept update, indexes and focused tests. No challenge table, operation keys, optimistic versions, scheduled jobs or EXPLAIN audit. |
 | Schedule | Four approval gates over about ten days. Drop unfinished backend on Dec 12. Free/no-card only. Use manual board refresh and skip recurring polling. |
 | Submission | Dec 14 polish includes named Drive file, Form, reply with public URL and private-window verification. |
