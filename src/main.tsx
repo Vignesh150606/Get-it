@@ -20,8 +20,12 @@ for (const [key, value] of Object.entries(brand.colors)) {
 }
 
 function Mark() {
-  return <svg width="40" height="40" viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round">
-    <path d="m13 11 10-5 12 6-11 5zm0 0v10l11 5 11-6v-8m-11 5v9M4 26l7-3 10 6 10-2q4 2 0 5l-10 5-10-3-5 1"/>
+  // A parcel inside a meeting-spot pin. The same drawing is used for the tab and home screen icons.
+  return <svg width="40" height="40" viewBox="0 0 100 100" aria-hidden="true">
+    <rect width="100" height="100" rx="24" fill="currentColor"/>
+    <path fill="#fff" d="M50 86C34 68 23 56 23 42a27 27 0 0 1 54 0c0 14-11 26-27 44z"/>
+    <rect x="37" y="31" width="26" height="23" rx="3" fill="currentColor"/>
+    <path fill="#fff" d="M46 31h8v11l-4-3-4 3z"/>
   </svg>
 }
 
