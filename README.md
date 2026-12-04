@@ -89,7 +89,8 @@ Nothing to use. It is built to run on Cloudflare's free plan, with no payment me
 
 ## Honest limits
 
-- It does **not** check that someone is currently enrolled, how old they are, or that a phone number is really theirs. A college Google account is all it confirms.
+- It does **not** check that someone is currently enrolled, how old they are, or that a typed name or phone number is really theirs. Google confirms the college account. For student addresses, the app reads the Digital ID from the address and closes sign-in after 31 July, four years after joining. The coordinator can list exceptions.
+- At the handover, ask to see the college ID card.
 - There are no push notifications. Open screens refresh on their own about once a minute or faster.
 - The speed limits are approximate. Someone determined to flood the site could still use up the free daily allowance and take it offline until it resets.
 - Before real campus use, the [launch checklist](docs/LAUNCH_CHECKLIST.md) has checks a person must complete.

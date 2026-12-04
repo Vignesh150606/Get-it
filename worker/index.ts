@@ -1,7 +1,7 @@
 import { ZodError, z } from 'zod'
 import { pickupGrace, profileInput, silence, type Action } from '../src/domain/rules'
 import { auth } from './auth'
-import { admin, body, cookie, cookieValue, csvCell, digest, Failure, json, session, sessionName, type Env } from './http'
+import { admin, body, cookie, cookieValue, csvCell, digest, digitalIdOf, Failure, json, session, sessionName, type Env } from './http'
 import { actorKey, day, throttle, under } from './limits'
 import { applyAction, board, create, detail, readTask, restrictUser, taken } from './pickups'
 
@@ -17,7 +17,7 @@ async function route(req:Request,e:Env) {
   if(await db.prepare("SELECT value FROM settings WHERE key='LIVE_MODE'").first('value')!=='on') throw new Failure(503,'Live mode is switched off.')
   if(post && (p==='/api/challenge'||p==='/api/login')) return auth(req,e,p.slice(5))
   const u=await session(req,e)
-  if(get && p==='/api/me') return json(u?{id:u.id,name:u.name,email:u.email,phone:u.phone,digitalId:u.digitalId,profile:!!u.consentAt,shareContact:!!u.shareContact,coordinator:admin(u,e)}:null)
+  if(get && p==='/api/me') return json(u?{id:u.id,name:u.name,email:u.email,phone:u.phone,digitalId:digitalIdOf(u.email,e),profile:!!u.consentAt,shareContact:!!u.shareContact,coordinator:admin(u,e)}:null)
   if(!u) throw new Failure(401,'Sign in again to use live mode.')
   await throttle(e.LIMIT_USER,u.id)
   if(post){
@@ -33,7 +33,7 @@ async function route(req:Request,e:Env) {
   if(post && p==='/api/profile'){
     const f=profileInput.parse(await body(req)),actor=await actorKey(u.sub,e),now=Date.now()
     const [saved]=await db.batch([
-      db.prepare('UPDATE users SET name=?,phone=?,digitalId=?,consentAt=?,shareContact=? WHERE id=? AND deleted=0 AND blocked=0 AND '+under('profile')).bind(f.name,f.phone,f.digitalId??'',now,+f.shareContact,u.id,actor,now-day),
+      db.prepare('UPDATE users SET name=?,phone=?,consentAt=?,shareContact=? WHERE id=? AND deleted=0 AND blocked=0 AND '+under('profile')).bind(f.name,f.phone,now,+f.shareContact,u.id,actor,now-day),
       db.prepare("INSERT INTO activity(actor,kind,at) SELECT ?,'profile',? WHERE changes()=1").bind(actor,now),
     ])
     if(!saved.meta.changes) throw new Failure(429,'Your profile was changed too many times today. Try again tomorrow.')
@@ -73,8 +73,8 @@ async function route(req:Request,e:Env) {
     }
     if(get && p==='/api/admin/export'){
       const month=z.string().regex(/^\d{4}-(0[1-9]|1[012])$/).parse(url.searchParams.get('month'))
-      const rows=await db.prepare('SELECT u.name,u.digitalId,c.day,count(*) AS count FROM credits c JOIN users u ON u.id=c.volunteer WHERE c.day>=? AND c.day<=? AND c.revoked=0 AND u.deleted=0 GROUP BY u.id,c.day ORDER BY c.day,u.name').bind(month+'-01',month+'-31').all()
-      const body=['Name,Digital ID,Date,Count',...rows.results.map(r=>[r.name,r.digitalId,r.day,r.count].map(csvCell).join(','))].join('\r\n')
+      const rows=await db.prepare('SELECT u.name,u.email,c.day,count(*) AS count FROM credits c JOIN users u ON u.id=c.volunteer WHERE c.day>=? AND c.day<=? AND c.revoked=0 AND u.deleted=0 GROUP BY u.id,c.day ORDER BY c.day,u.name').bind(month+'-01',month+'-31').all()
+      const body=['Name,Digital ID,Date,Count',...rows.results.map(r=>[r.name,digitalIdOf(String(r.email),e),r.day,r.count].map(csvCell).join(','))].join('\r\n')
       return new Response(body,{headers:{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="service-'+month+'.csv"','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}})
     }
   }

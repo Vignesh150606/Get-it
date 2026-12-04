@@ -1,5 +1,6 @@
 import { createRemoteJWKSet, jwtVerify, SignJWT } from 'jose'
-import { approved, body, cookie, cookieValue, digest, Failure, json, list, nonceName, sessionName, type Env } from './http'
+import { batchEnded, batchYear } from '../src/domain/rules'
+import { approved, body, cookie, cookieValue, digest, digitalIdOf, Failure, json, list, nonceName, sessionName, type Env } from './http'
 import { actorKey, day, throttle, under, used } from './limits'
 const keys=createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'))
 
@@ -27,13 +28,15 @@ export async function auth(req:Request,env:Env,op:string){
     sub=payload.sub!;email=payload.email.toLowerCase();nonce=payload.nonce
   }catch(err){if(err instanceof Failure)throw err;throw new Failure(401,'Google sign-in could not be verified. Retry with an allowed campus account.')}
   if(!approved(email,env)) throw new Failure(403,'This account is not approved for this campus app. Ask the coordinator.')
-  const actor=await actorKey(sub,env),now=Date.now()
+  const actor=await actorKey(sub,env),now=Date.now(),digitalId=digitalIdOf(email,env)
+  // Checked at sign-in only. An exactly listed address is the coordinator's exception for longer courses.
+  if(!list(env.TESTER_EMAILS).includes(email)&&batchEnded(digitalId,now)) throw new Failure(403,'The course for this college account ended in '+batchYear(digitalId)+'. If you are still studying, ask the coordinator to list your address.')
   // Deleting an account does not clear a complaint against it. The hold lifts when the case closes without a block.
   const held=await env.DB.prepare("SELECT 1 AS held FROM holds h WHERE h.hash=? AND (EXISTS(SELECT 1 FROM users WHERE id=h.userId AND blocked=1) OR EXISTS(SELECT 1 FROM reports WHERE target=h.userId AND closed=0 AND reason<>'Account unavailable'))").bind(actor).first('held')
   if(held) throw new Failure(403,'A report about this account is waiting for the coordinator, or the account is blocked.')
   const token=crypto.randomUUID()+crypto.randomUUID(),hash=await digest(token)
   const [,created]=await env.DB.batch([
-    env.DB.prepare('INSERT INTO users(id,sub,email) VALUES(?,?,?) ON CONFLICT(sub) DO UPDATE SET email=excluded.email').bind(crypto.randomUUID(),sub,email),
+    env.DB.prepare('INSERT INTO users(id,sub,email) VALUES(?,?,?) ON CONFLICT(sub) DO UPDATE SET email=excluded.email,digitalId=\'\'').bind(crypto.randomUUID(),sub,email),
     env.DB.prepare('INSERT OR IGNORE INTO sessions(hash,userId,nonce,expires) SELECT ?,id,?,? FROM users WHERE sub=? AND blocked=0 AND deleted=0 AND '+under('signin')).bind(hash,nonce,now+day,sub,actor,now-day),
     env.DB.prepare("INSERT INTO activity(actor,kind,at) SELECT ?,'signin',? WHERE changes()=1").bind(actor,now),
     // Five devices at most. The oldest sign-in is dropped.

@@ -22,12 +22,19 @@ export const requestInput = z.strictObject({
   prepaidAndEligible: z.literal(true),
 }).refine(input => input.endsAt > input.startsAt, 'Choose an end time after the start.')
 
+// A student address ends in the seven digit Digital ID. Its first two digits are the year of joining.
+export const digitalIdIn = (email: string) => /(?<!\d)\d{7}(?=@)/.exec(email)?.[0] ?? ''
+// Courses are taken to be four years. The account stays usable to the end of 31 July, India time.
+export const batchYear = (digitalId: string) => 2000 + Number(digitalId.slice(0, 2)) + 4
+export const batchEnded = (digitalId: string, now: number) => digitalId !== '' && now >= Date.UTC(batchYear(digitalId), 6, 31, 18, 30)
+
 export const profileInput = z.strictObject({
   name: z.string().trim().min(1).max(60),
   phone: z.string().regex(/^[6-9]\d{9}$/),
   consent: z.literal(true),
   shareContact: z.boolean().default(true),
   leaderboard: z.boolean().default(false),
+  // Older open tabs still send this. It is ignored: the Digital ID comes from the verified email.
   digitalId: z.string().trim().max(32).optional(),
 })
 

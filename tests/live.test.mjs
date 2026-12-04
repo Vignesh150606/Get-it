@@ -23,10 +23,22 @@ test('personal accounts are refused while any account on the allowed college dom
   assert.match((await personal.json()).error,/college Google account/)
   const walkIn=await env.enroll('walk-in-student')
   const me=await (await env.call('me',walkIn)).json()
-  assert.deepEqual([me.profile,me.email,me.phone,me.digitalId],[true,'walk-in-student@campus.invalid','9000000001','DEMO-ID'])
+  assert.deepEqual([me.profile,me.email,me.phone,me.digitalId],[true,'walk-in-student@campus.invalid','9000000001',''])
   const alias=await env.login('alias',{email:'alias@other.invalid'})
   assert.equal(alias.status,403)
   assert.match((await alias.json()).error,/not approved/)
+})
+test('a finished batch cannot sign in unless the coordinator listed the exact address',async()=>{
+  const ended=await env.login('sample1900001')
+  assert.equal(ended.status,403)
+  assert.match((await ended.json()).error,/ended in 2023/)
+  assert.equal(await env.db.prepare("SELECT count(*) AS n FROM users WHERE sub='sample1900001'").first('n'),0)
+  assert.equal((await env.login('repeat1900001')).status,200)
+  // Digits in a listed Gmail address are not a Digital ID, so they neither end access nor show up.
+  const invited=await env.login('listed1900002',{email:'listed1900002@gmail.com',hd:undefined})
+  assert.equal(invited.status,200)
+  const cookie=invited.headers.getSetCookie().find(s=>s.startsWith('__Host-getit_session=')).split(';')[0]
+  assert.equal((await (await env.call('me',cookie)).json()).digitalId,'')
 })
 test('only an exactly listed Gmail address may sign in without a college domain',async()=>{
   const personal=email=>env.login(email,{email,hd:undefined})
@@ -64,7 +76,7 @@ test('confirmation batch caps one unordered pair per India day and three credits
   const month=new Date(Date.now()+19800000).toISOString().slice(0,7)
   assert.equal((await env.call('admin/export?month='+month,owner)).status,404)
   const csv=await env.call('admin/export?month='+month,staff)
-  assert.match(await csv.text(),/"'=Synthetic Helper","DEMO-ID","[\d-]+","3"/)
+  assert.match(await csv.text(),/"'=Synthetic Helper","","[\d-]+","3"/)
 })
 test('logout, coordinator block and deletion revoke existing sessions and personal fields',async()=>{
   const visitor=await env.enroll('leaving')

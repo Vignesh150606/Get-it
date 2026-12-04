@@ -47,7 +47,7 @@ The database LIVE_MODE switch takes effect on the next API request. If live mode
 
 **Why are there two handovers?** The first records that the volunteer has collected the order from the rider. The second records delivery to the requester. Only confirmed receipt can earn a credit, subject to the daily limits.
 
-**Who is verified?** Google verifies the hosted account and email. The pilot admits only individually invited testers. The app does not verify enrollment, age, phone ownership or the rider’s permission. Those are separate operator, college and provider decisions.
+**Who is verified?** Google verifies the hosted account and email. Any account on the allowed college domain is admitted, and so are addresses the coordinator lists. A student's Digital ID is read from the address, and sign-in closes after 31 July, four years after joining. The app does not verify current enrollment, age, phone ownership or the rider’s permission. Those are separate operator, college and provider decisions.
 
 **Who can see a phone number?** During an eligible active match, the two participants can see the counterpart’s number when both consent. A dispute, block or closed pickup prevents further reveal. Someone who has already seen a number may retain it.
 

@@ -35,7 +35,7 @@ const items=['Sealed meal','Snack box','Small parcel'] as const
 const page=30,most=150
 
 function Verification(){
-  return <article className="panel"><h2>How we verify you</h2><p>Google confirms that you control a {brand.college.name} college account, or an address the coordinator listed. We do not verify enrollment, age or phone ownership.</p></article>
+  return <article className="panel"><h2>How we verify you</h2><p>Google confirms that you control a {brand.college.name} college account, or an address the coordinator listed. A student’s Digital ID is read from the college address, and sign-in closes after 31 July, four years after joining. We do not verify current enrollment, age or phone ownership.</p></article>
 }
 
 export function Live(){
@@ -119,7 +119,7 @@ export function Live(){
   function profile(e:FormEvent<HTMLFormElement>){
     e.preventDefault();const f=new FormData(e.currentTarget),editing=view==='edit'
     void run(async()=>{
-      await api('profile',{name:f.get('name'),phone:f.get('phone'),digitalId:f.get('digitalId'),consent:f.has('consent'),shareContact:f.has('share')})
+      await api('profile',{name:f.get('name'),phone:f.get('phone'),consent:f.has('consent'),shareContact:f.has('share')})
       if(!editing)return load()
       setMe(await api<Me>('me'));show('profile');setNotice('Profile saved.')
     })
@@ -135,7 +135,7 @@ export function Live(){
   const profileForm=me&&<form className="panel form" onSubmit={profile}>
     <label>Display name<input required name="name" defaultValue={me.name} maxLength={60} autoComplete="name"/></label>
     <label>Mobile number (10 digits)<input required type="tel" inputMode="numeric" name="phone" pattern="[6-9][0-9]{9}" defaultValue={me.phone} autoComplete="tel-national"/></label>
-    <label>Digital ID (optional)<input name="digitalId" maxLength={32} defaultValue={me.digitalId}/></label>
+    {me.digitalId&&<p className="hint">Digital ID {me.digitalId}, read from your college email.</p>}
     <label className="check"><input type="checkbox" name="consent" required defaultChecked={me.profile}/>I consent to using my details for campus pickups.</label>
     <label className="check"><input type="checkbox" name="share" defaultChecked={me.shareContact}/>Share my number with my active match</label>
     <p className="hint">Before saving, read the <Link to="/privacy">privacy notice</Link> and <Link to="/terms">pilot terms</Link>.</p>
@@ -170,7 +170,7 @@ export function Live(){
     {view==='edit'&&<><button className="back" onClick={()=>go('profile')}><Icon name="back" size={18}/>Profile</button><h1>Edit profile</h1>{profileForm}</>}
     {view==='profile'&&me.profile&&<><h1>Your profile</h1>
       <article className="identity"><span className="avatar" aria-hidden="true">{initial(me.name)}</span><span><strong>{me.name}</strong><small>{me.email}</small></span></article>
-      <dl className="facts"><div><dt>Mobile</dt><dd>{me.phone}</dd></div><div><dt>Digital ID</dt><dd>{me.digitalId||'Not added'}</dd></div><div><dt>Number shared with your match</dt><dd>{me.shareContact?'Yes':'No'}</dd></div></dl>
+      <dl className="facts"><div><dt>Mobile</dt><dd>{me.phone}</dd></div><div><dt>Digital ID</dt><dd>{me.digitalId||'Not in this address'}</dd></div><div><dt>Number shared with your match</dt><dd>{me.shareContact?'Yes':'No'}</dd></div></dl>
       <button className="button block" onClick={()=>go('edit')}>Edit details</button>
       <nav className="menu" aria-label="Account links">{[['/safety','Pickup safety'],['/privacy','Privacy'],['/terms','Terms']].map(([to,label])=><Link key={to} to={to}>{label}<Icon name="next" size={18}/></Link>)}</nav>
       <div className="row">{command('Sign out',async()=>{await api('logout',{});setMe(null);setItem(null);setRows([]);setCases([]);setGoogleReady(false);show('board')})}

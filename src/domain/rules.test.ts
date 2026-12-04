@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { badges, boardCard, canFetch, canPost, earnedCredit, expiresAt, matchedContact,
-  monthlyLeaderboard, mainGate, pickupGrace, points, profileInput, requestInput, silence, statusAt, transition, type Task } from './rules'
+  monthlyLeaderboard, batchEnded, digitalIdIn, mainGate, pickupGrace, points, profileInput, requestInput, silence, statusAt, transition, type Task } from './rules'
 
 const now = Date.UTC(2026, 11, 4, 8)
 const input = { item: 'Sealed meal', source: 'Main Gate / Entrance', point: 'Central Library', startsAt: now,
@@ -125,5 +125,20 @@ describe('structured inputs', () => {
     expect(profileInput.parse(profile)).toMatchObject({ shareContact: true, leaderboard: false })
     for (const change of [{ consent: false }, { phone: 'fake' }, { name: ' ' }])
       expect(profileInput.safeParse({ ...profile, ...change }).success).toBe(false)
+  })
+})
+
+describe('student address', () => {
+  it('reads seven digits just before the @ and nothing else', () => {
+    expect(digitalIdIn('sample2300001@campus.invalid')).toBe('2300001')
+    expect(digitalIdIn('2300001@campus.invalid')).toBe('2300001')
+    for (const email of ['staff@campus.invalid', 'sample23001@campus.invalid', 'sample12300001@campus.invalid', '2300001.sample@campus.invalid'])
+      expect(digitalIdIn(email)).toBe('')
+  })
+  it('ends a four year course after 31 July, India time', () => {
+    const last = Date.parse('2027-07-31T23:59:59+05:30')
+    expect(batchEnded('2300001', last)).toBe(false)
+    expect(batchEnded('2300001', last + 1000)).toBe(true)
+    expect(batchEnded('', last + 1000)).toBe(false)
   })
 })
