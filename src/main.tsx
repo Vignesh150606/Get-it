@@ -38,7 +38,7 @@ function Landing() {
       <div className="intro">
         <p className="theme"><span aria-hidden="true">✳</span> International Volunteer Day</p>
         <h1>{brand.tagline}</h1>
-        <p className="lede">In class when your order arrives? A fellow {brand.college.name} student can pick it up from the main gate and meet you on campus.</p>
+        <p className="lede">Can’t get to your order? A fellow {brand.college.name} student can pick it up from the main gate and meet you on campus.</p>
         <div className="heroActions"><Link className="button" to="/app">Open the app</Link><Link className="button ghost" to="/demo">Explore the demo</Link></div>
       </div>
       <figure className="poster"><GateIllustration/><figcaption><span className="routeDot"/> Main gate <span className="line"/> <span className="routeDot end"/> Library entrance</figcaption></figure>
