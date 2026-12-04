@@ -8,8 +8,8 @@
 
 **What if two students tap at once?** The server asks the database to assign the order only while it is still open. One change wins. The other student sees that someone has already claimed it. A retry after a poor connection cannot award a second credit.
 
-**What does “verified” mean?** In the proposed test backend, Google proves control of a college account and a separate eligible roster admits the student. Neither step makes the app a courier or gives anyone permission to collect a code-protected parcel.
+**What does “verified” mean?** In the proposed test backend, Google proves control of a college account and the app checks the verified email and allowed hosted domain. The rider still decides whether to release the order. For an eligible delivery, the requester may call the matched volunteer at the gate if the provider allows a delivery code to be shared. Codes never enter the app.
 
 **Why can the demo stay online if the backend is busy?** The host sends ready-made page files. Only the separate account-based mode needs a server and database. The judge can finish the fictional example without signing in. All counters shown in the public entry describe sample activity.
 
-This is the Phase 0 design. Later phase reports will distinguish what the student built, measured and demonstrated.
+Phase 1 implements the landing, preview and shared rules. The working demo is due in Phase 2. Later phase reports will distinguish what the student built, measured and demonstrated.

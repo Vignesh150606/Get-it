@@ -5,3 +5,5 @@ The developer confirmed that the rider usually stops at the main gate. A matched
 Category, originality condition and 24 December, 4 pm IST deadline are from the brief, UNVERIFIED against a competition circular. The student owns the final design, explains their contributions and checks AI assistance and disclosure rules before submission.
 
 Schedule assumes one student developer and prompt phase approvals. Use fictional fixtures and designated test identities throughout. A future live service needs an accountable operator and an appropriate eligibility process. A domain check establishes neither age nor current student status.
+
+Phase 1 update: the approved four-phase plan supersedes the original schedule. The static demo is due Dec 9, with manual refresh for the optional live board. Phase 1 exposes a read-only sample pickup while Phase 2 owns the interactive lifecycle.

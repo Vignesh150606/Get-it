@@ -1,94 +1,54 @@
-# Get it · Proposed specification
+# Get it · Approved campus project plan
 
-**Outcome.** A student in class posts an eligible prepaid order. Another verified student already going to the main gate collects it directly from the rider and brings it to an agreed public meeting point. Judges can try both roles in one browser. No real student records enter the submission. The competition target is 24 December 2026 at 4 pm IST.
+The competition entry is a mobile website for a few hundred students. Target completion on 14 December 2026. Choose the simplest working implementation. Use free services without a card. Drop any feature that needs billing. Every phase requires approval. The historical research records the initial recommendations. The rulings below govern implementation.
 
-## People and screens
+## Experience
 
-Everyone can visit / and /demo. The landing page gives the problem in one line, three steps, a Try the demo button, a privacy promise, the connection to International Volunteer Day and clearly labelled sample totals. A student can both request help and volunteer. Coordinators review reports, block accounts, resolve custody and revoke credit. Role switching exists only in the synthetic demo. /app remains closed to public enrollment.
+A requester posts a prepaid food or parcel pickup from the rider at the main gate and chooses a public campus handover point. Eligible students can both post and volunteer. Select from approved labels, windows and points. Payment, signature and ID-required orders are excluded. “I'm unable to go myself” sets priority without collecting a reason. Sort open cards by priority, then closing window and posting time. A user can share a generic board URL using a wa.me link on an open card. Keep identifying details out of the link.
 
-The requester selects a preset item label, arrival window and public handover point, confirms eligibility and posts. The board shows type, gate, handover point, window and current availability. Filter food/parcel and point. Sort by earliest closing window then oldest posting and stable ID. The volunteer sees the safety rule before acceptance. Both get a timeline showing the same two meetings. A requester can update an open window. After matching, changes require release and repost before collection or help after collection. No payments, chat, tracking, delivery codes or rider integration.
+A matched volunteer can collect an order requiring a delivery code if the provider permits delegated pickup. Safety card: “Keep delivery codes out of this app. Only if the provider allows it, the requester may call the matched volunteer at the main gate with the delivery code. Never share login, banking or payment codes.” No fields for codes, order credentials, arbitrary notes or payments.
+
+Explain contact sharing at signup and require affirmative consent. Once given, sharing is on by default and the setting is visible on the profile. Show only the counterpart's contact on active matched detail and hide it on dispute, block, release, closure or consent withdrawal. Phones stay out of lists, ledger, exports and logs. In the public demo use fake numbers and inert Call and WhatsApp controls. External sharing of the generic board is separate. Report unsafe contact to the coordinator. Use public meeting spots only.
+
+The public landing explains the theme, benefits and three steps. /demo runs entirely locally, with roughly 15 fictional students, 12 requests, switch person and reset, persistent storage with a memory fallback. Users post, accept, see fake contact, collect, hand over, confirm and earn a badge. Include personal timelines, preset thanks, report/block review and private profile. Show sample metrics explicitly. Monthly leaderboard shows only opted-in students. Badges at 1, 5, 10 and 25 use all-time credited fetches.
 
 ## State and credit
 
-| From | Actor and action | To and effect |
+| From | Who and action | Result |
 |---|---|---|
-| Open | Eligible different volunteer accepts | Accepted, bind exactly one volunteer |
-| Open | Requester cancels or server deadline passes | Cancelled or expired |
-| Accepted | Volunteer releases before collection | Open while eligible, otherwise expired |
-| Accepted | Requester cancels with known pre-pickup custody, or volunteer confirms rider refused/left | Cancelled, explain next steps |
-| Accepted | Matched volunteer receives item at main gate | Collected, lock volunteer assignment |
-| Collected | Volunteer passes item to requester at public point | Handed over, start confirmation clock |
-| Handed over | Requester confirms | Completed, calculate credit once |
-| Handed over | No confirmation for 12 hours | Unconfirmed, no credit, parties can seek review |
-| Accepted, collected, handed over or unconfirmed | Either party reports uncertain custody or failed meeting | Disputed, hide contact and freeze credit |
-| Disputed | Coordinator records reason and outcome | Completed with corroborated receipt or cancelled without credit, preserve audit record |
+| Open | Different student accepts, requester cancels, or deadline passes | Accepted, cancelled or expired |
+| Accepted | Volunteer releases before pickup, requester cancels, or rider declines | Open if still in time, otherwise expired on release. Cancellation or failed pickup closes the request. |
+| Accepted | Matched volunteer collects directly from rider | Collected |
+| Collected | Volunteer hands item to requester | Handed over |
+| Handed over | Requester confirms or 12 hours elapse | Completed on confirmation, otherwise unconfirmed without credit |
+| Accepted, collected, handed over or unconfirmed | Either matched party reports uncertain custody | Disputed, contact hidden |
+| Disputed | Coordinator records resolution | Completed with corroborated receipt, otherwise cancelled |
 
-Reject every other transition. All rules use server UTC instants. Display Asia/Kolkata. Open expiry initially food 45 minutes and parcel 6 hours after window end, immediate closure if the rider has left. Apply effective state on every read and conditional mutation regardless of cleanup. Once a window has ended show “Check rider availability” and require fresh availability before accepting. If pickup might have happened during cancellation, freeze for review. Provide a post-closure reporting route including an already completed request.
+Use trusted time in live mode. Food expires 45 minutes after window end and parcel after 6 hours. Apply effective states on reads and actions. Never release collected items for reassignment. Three open requests per requester and two in-progress fetches per volunteer. One credit per confirmed request, at most three per volunteer and one per unordered pair per India date. Revoked credits disappear from counts, badges and leaderboard. Record resolution and revocation. Retain a used credit slot for its day to prevent recycling.
 
-Limit three open per requester and two in-progress fetches per volunteer (accepted, collected, handed over). Recheck at mutation time. Condition updates on actor, version, state, deadline, block status and caps in the same database operation. Use a transaction/transactional batch with constraints for related event and credit writes. Zero changed rows cannot produce events or credit. Match actions are idempotent by actor/action key. Competing claims yield one winner and a 409 with fresh state for the loser. Account blocking/deletion releases known uncollected assignments, closes own open requests and routes uncertain or collected ones to coordinator custody review.
+## Implementation
 
-Count confirmed service by India date of receipt. Enforce unique credit per request, one unordered pair per day, three per volunteer per day using unique pair/day and volunteer/day slot constraints. Allow valid handovers beyond caps without credit. Retain revoked entries for review and prevent replay. Derive profile totals from the ledger.
+React, Vite, TypeScript, Tailwind and React Router. Brand name, tagline and colours in src/config/brand.ts. Original SVG artwork, locally served fonts, warm mobile-first layout and reduced-motion support. Share plain domain functions between demo and optional backend. Add a second data implementation only when needed.
 
-## Components and data
+Optional stretch: Workers Static Assets plus same-origin /api and D1. GIS checks signature against Google keys, issuer, audience, expiry, exact allowed hosted domain, verified email and a nonce in a short-lived signed host-only cookie cleared on use. No roster. Coordinators come from configured verified emails. Opaque revocable sessions in Secure, HttpOnly, SameSite cookies. Same-origin checks and custom header on writes. Check block/deletion on every authenticated request. Privacy page must explain the need for operator verification before a real pilot. Public submission uses fictional data.
 
-React, Vite, TypeScript, Tailwind and React Router render a single build. One narrow adapter implements board, detail, transitions, profile and reports. The demo adapter stores versioned synthetic fixtures locally, falls back to memory if storage fails and regenerates dates on Reset. No live API, sign-in, external message or call in demo. Seed about 15 fictional students and 12 varied requests including one open lunch. Share domain functions and contracts. Keep server authorization authoritative. Use a Vite static build served by Workers Static Assets, same-origin Worker /api/* and one D1 DB binding. Ensure missing API paths return JSON errors and deep links return the SPA. Keep /demo asset-only during quota failure.
+Store users (Google sub, email, display name, phone, consent, optional Digital ID, leaderboard opt-in, block), sessions (hash, user, expiry), requests (two parties, type, label, priority, point, window, state and times), credits (unique request, participants, time, revoked), preset thanks, reports and hidden pairs. Digital ID is private to the submitting student and coordinator export. Account deletion clears identifiers, removes public recognition and revokes sessions. Review unresolved custody before erasing operational details.
 
-| Table | Minimum fields and useful indexes |
-|---|---|
-| users | id, unique Google sub, verified institutional email, display name, optional contact for approved pilot, consent version/time, role, blocked/deleted timestamps. Index roster lookup. |
-| sessions and login challenges | Token hash, user, expiry, consumed/revoked time. Index by expiry and user. |
-| requests | ID, requester, volunteer, type, label/point enums, UTC window, expiry, state, version, transition times, per-match contact choices. Index board by state/end/creation/ID and histories by participant/time. |
-| events | Request, actor, action, time, operation key, resulting version. Unique operation key per actor. Index request/time. |
-| credits | Request, volunteer, canonical pair, India date, slot, revoked time/reason. Unique constraints above and monthly export index. |
-| reports and hidden_users | Request, reporter, reason enum, outcome, assignee, timestamps. Index case status/time. Unique directed hide pair, exclude either direction from matching. |
-| thanks | Request, preset phrase, sender. Unique per confirmed request. No raw notes. |
+API groups: auth/login/logout, own profile and deletion, paginated requests/list/detail/actions, personal history, reports/hides, opt-in rankings and coordinator-only cases, block, resolution, revocation and monthly CSV. Export only name, optional Digital ID, count and dates. Escape spreadsheet formulas. Use minimal explicit projections and return 404 for inaccessible tasks. Use one conditional UPDATE to win acceptance. Put credit count queries and conditional insert inside the confirm batch. No operation keys, versions, challenge table or scheduled jobs. Lazy bounded cleanup on writes, including expired sessions and closed records. Explain delayed physical cleanup during inactivity. Index lookup, board, history and daily/monthly ledger columns. Check indexes; skip query-plan audit.
 
-Purge expired sessions, redact closed details and review retention through bounded scheduled maintenance with indexed deadlines. Do not depend on another student posting. Separate cases under active review and document any required holds. Account removal clears identifiers and linked optional data, revokes sessions, removes partner contact and suppresses identifiable exports. Keep only necessary restricted case records or aggregate counts, with documented retention. Links still capable of identifying someone require protection.
+## Free-tier budget and fallback
 
-## API and authorization
+Serve /demo as static files with no API calls. For stretch prefer manual refresh plus refresh after actions. At 300 students × 10 board views and 10 other calls per day, estimate 6,000 calls, 210,000 rows read (50 per board, 20 per other call), 8,200 writes and about 18 MB per rolling month under the Phase 0 workload assumptions. These are estimates. Free limits are 100,000 dynamic requests/day, 10 ms CPU/call, 5 million reads/day, 100,000 writes/day and 500 MB per database. Keep reads to 30 cards/page. Slow or suspend live mode if other workloads consume headroom. A busy/error view offers the static demo. No billing upgrade. Recheck the no-card deployment path in Phase 2. [Cloudflare static pricing](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) · [research and limits](research/E-feasibility.md).
 
-| Interface under /api | Access and response |
-|---|---|
-| POST /auth/challenge, /auth/google, /auth/logout | Single-use browser-bound challenge, validated Google credential, session issue or revocation. Rate-limit issuance and credential attempts. |
-| GET/PATCH/DELETE /me | Own profile, consent, preferences and erasure. Incomplete profiles access only onboarding, privacy and logout/erasure. |
-| GET/POST /requests | Eligible signed-in users get at most 30 public card projections or create an eligible task. Never serialize identities or contacts into board cards. |
-| GET /requests/:id and POST /requests/:id/actions | Open card visibility or matched-party detail. Only matched parties with mutual consent get contact during accepted, collected and handed over. Each action authorizes actor and state. |
-| GET /me/requests and /me/fetches | Own paginated history with events and credit result. |
-| POST /reports and /me/hidden | Reason picker, private acknowledgment, hide pair, suppress further contact and route existing match to review. |
-| GET /admin/reports and POST /admin/actions | Fresh coordinator authorization per request. Return minimal case data, record resolution, block or revoke action. |
-| GET /admin/export | Optional monthly CSV of credited display name, date and count only. Audit access, neutralize formula-like text and suppress deleted identities. |
+## Phases and acceptance
 
-Unauthorized object lookup returns 404. Sign-in required returns 401. Closed/changed task returns 409. Bad field returns 400. Rate limit returns 429. Exclude secrets and phone numbers from URLs, logs, lists, events and exports. Use explicit response field lists, no-store sensitive responses and evict match details on navigation, logout, block or role switch. No service-worker caching of API responses. Once viewed, recipients can still retain a number.
+| Phase | Target IST | Deliverable and checks |
+|---|---|---|
+| 1 | Dec 6 | Scaffold, brand, design system, landing and routing. Shared state machine, validation, contact visibility, credit and recognition rules. Focused Vitest tests, lint, type-check, build and 375 px browser check. |
+| 2 | Dec 9 | All main demo screens, contact reveal, switch/reset, credit badge and opt-in board. One Playwright post-to-badge happy path. Deploy static demo to a free public no-card URL and verify in a private window. This is the submission fallback. |
+| 3 · stretch | Dec 12 | Worker/D1, Google login, coordinator actions and CSV. Verify sign-in, race and privacy with test identities. Drop backend if unfinished by Dec 12. |
+| 4 | Dec 14 | Accessibility, privacy and safety pages, optional native-reviewed Tamil, DEPLOY.md and submission checklist. Verify mobile and logged-out public link. |
 
-Use GIS on the frontend and verified claims as described in research E. Use a random opaque revocable session ID in a host-only Secure, HttpOnly, SameSite=Lax cookie with Path=/ and expiry. Store only its hash. Validate session and account status each call. Use POST/JSON for mutations or appropriate PATCH/DELETE, require same origin matching a configured exact origin and a custom header, disable cross-origin credentialed access and reject missing/null origin on browser writes. Use a browser-bound nonce for the login callback, never accept a free-floating ID token. Render strings as text. Use Zod enums, length and Unicode-aware validation, parameterized SQL, per-account throttles for claims/reports and bounded login attempts. Handle blocked popup with a user-initiated retry and demo link.
+Phase 4 checklist includes a Drive file named DigitalID-YourName-ActivityName-SSNYRC, Google Form submission, replying with the live link to the original Website Development email, and a private-window test. Check competition originality/disclosure terms before submission. The checklist does not authorize sending email or submitting entries.
 
-Keep visible name, colours and tagline in future src/config/brand.ts. Keep campus points in typed config and secrets server-side. Phase 4 supplies .env.example and .dev.vars.example with placeholders for client ID, allowed hosted domains, origin, enrollment and coordinator config. Seed roles from verified identities, never from the browser. Public client ID is configuration. No signing secret is needed for a random server-side session.
-
-## Budget and failure behavior
-
-At 300 students × 20 board minutes/day, 20-second foreground refresh yields 18,300 initial/refresh calls. Add 3,000 other API calls for 21,300/day. Model 975,000 rows read, 8,200 rows written and about 18 MB of task data per rolling month. Free caps are 100,000 requests/day, 5 million reads/day, 100,000 writes/day and 500 MB per database. See [budget assumptions and dated sources](research/E-feasibility.md). Measure in test before promising capacity.
-
-Start with a full refresh of page one, stable keyset pagination for older cards and manual refresh for subsequent pages. Invalidate old cursors on filter change. Refetch after mutations. Pause on hidden tab, offline, or outside the board. Back off on failures. Read server time to display expiry. Never queue a pickup or confirmation offline. If an action times out, fetch its outcome before retrying with the same key. A platform error offers retry and the static demo. Inspect EXPLAIN QUERY PLAN and billed rows including filters, index updates and auth overhead.
-
-## Risks and phase acceptance
-
-| Risk | Signal and response |
-|---|---|
-| Rider departs, declines or requests ID/code | Mark failed pickup and direct requester to original provider. |
-| Volunteer disappears with item | Preserve custody and report to coordinator. Never reassign. |
-| Copied number, abusive contact or minor enrollment | Synthetic entry, optional contact, immediate block and operator review before any live pilot. |
-| Duplicate credit or simultaneous actions | Database constraints, conditional transitions and concurrency/retry tests. |
-| Quota or CPU saturation | Measure rows and CPU, slow polling, keep demo available. |
-| Missed approvals, limited demand or originality restrictions | Ship early demo, label synthetic impact, check submission terms and record student contributions. |
-
-| Phase and target IST | Exit criteria before next approval |
-|---|---|
-| 0 · Dec 4 | Review this plan and seven dated research notes. Verify docs-only diff. |
-| 1 · Dec 5–7 | Brand config, routes, original mark, landing and design system. At 375 px no horizontal scroll, 44 px targets, keyboard focus and AA contrast. Use Barlow and Spectral with system fallbacks and reduced motion. |
-| 2 · Dec 8–10 | Vitest enumerates allowed and forbidden state/actor combinations, deadlines, blocked/deleted users, private responses, duplicate phones, long text/emoji, credit caps, idempotency and India midnight. |
-| 3 · Dec 11–14 | Complete logged-out local demo, storage fallback and reset. Playwright walks post through confirmation. Time a first-time judge and check network for API/phone leaks. Publish synthetic static demo on a free URL and verify in private browsing. |
-| 4 · Dec 15–17 | Worker and D1 migrations, local Wrangler dev with synthetic accounts, Google test login, coordinator actions. Verify concurrent claims, revocation, deleted profiles, retry, offline and CPU/row budget. Keep backend private if any gate fails. |
-| 5 · Dec 18–19 | Accessibility, offline/error states, privacy and safety text. Ship Tamil only if native-reviewed, optional PWA shell only after private-cache tests. Record reviewed strings and asset provenance. |
-| 6 · Dec 20–21 | DEPLOY.md with exact PowerShell steps for free static deployment, optional D1, migrations, secrets, OAuth origins and smoke/rollback checks. Finalize student explanation. Reopen public demo logged out on phone. Buffer Dec 22–23. |
-
-At each coding phase run lint, type-check, applicable tests and production build. Add the demo E2E check from Phase 3 onward. For Phase 0 use document completeness, reference and Git checks. Every phase ends with its own commit, tag, report and explicit approval gate.
+Main risks are a departing rider, uncertain custody, copied contact, quota exhaustion and delayed stretch work. Use failed-pickup and dispute states, a staffed public point, short contact visibility and a static fallback. Keep reports short. Stop at each approval gate.
