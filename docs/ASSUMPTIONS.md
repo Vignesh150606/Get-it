@@ -7,3 +7,5 @@ Category, originality condition and 24 December, 4 pm IST deadline are from the 
 Schedule assumes one student developer and prompt phase approvals. Use fictional fixtures and designated test identities throughout. A future live service needs an accountable operator and an appropriate eligibility process. A domain check establishes neither age nor current student status.
 
 Phase 1 update: the approved four-phase plan supersedes the original schedule. The static demo is due Dec 9, with manual refresh for the optional live board. Phase 1 exposes a read-only sample pickup while Phase 2 owns the interactive lifecycle.
+
+Deployment fix, 4 December 2026: the offline cache stores clean copies of HTML files because Cloudflare redirects /index.html and /offline.html, and browsers reject redirected responses for page loads. Campus sign-in reports "not configured" when the client ID, allowed domains or tester list is missing. Live mode stays off until the operator supplies those settings and approves switching it on.

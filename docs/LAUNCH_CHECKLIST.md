@@ -1,6 +1,6 @@
 # Launch checklist
 
-The competition link opens the fictional public site. A separately approved live pilot uses real details only for named testers. The two deployments use separate Worker names. Owners perform these steps when ready.
+The competition link opens the fictional public demo. The live app at /app shares that site and Worker, deployed with wrangler.prod.jsonc. The separately approved live pilot uses real details only for named testers. Where sections 3 and 4 name wrangler.pilot.jsonc, use wrangler.prod.jsonc for this combined site. Owners perform these steps when ready.
 
 ## 1. Publish the competition build
 
@@ -15,11 +15,11 @@ pnpm build
 pnpm e2e
 pnpm exec wrangler login
 pnpm exec wrangler whoami
-pnpm exec wrangler deploy --config wrangler.jsonc
+pnpm exec wrangler deploy --config wrangler.prod.jsonc
 ```
 
-- [ ] Use Workers Free, the included workers.dev address and the static config. Copy the exact public URL into the submission sheet. If prompted for payment details, return to the Free setup. [Static deployment guide](DEPLOY.md)
-- [ ] Open the URL in a private phone window. Finish the fictional pickup and check that /app on the static host directs students back to the demo. Install testing uses a regular browser tab where the OS allows installation.
+- [ ] Use Workers Free and the included workers.dev address. This updates the combined live and demo site. Deploying `wrangler.jsonc` under the same Worker name would remove the live API. Copy the exact public URL into the submission sheet. If prompted for payment details, return to the Free setup. [Deployment guide](DEPLOY.md)
+- [ ] Open the URL in a private phone window. Finish the fictional pickup and check that /app shows either campus sign-in or "Live mode is switched off" with a way back to the demo. Install testing uses a regular browser tab where the OS allows installation.
 - [ ] On Android, test the install card and browser menu fallback. On iPhone, use Safari → Share → Add to Home Screen. Open the installed app, load the demo once, then test it in airplane mode. Visiting the pilot while offline should offer the fictional demo. Check focus order with TalkBack or VoiceOver, including the pickup timeline and status changes. [Apple installation instructions](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios)
 
 ## 2. Decide who can use the separate live pilot

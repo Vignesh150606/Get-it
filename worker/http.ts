@@ -16,7 +16,7 @@ export function json(value: unknown, status=200, headers?: HeadersInit) {
   out.set('X-Content-Type-Options','nosniff')
   return new Response(JSON.stringify(value),{status,headers:out})
 }
-export const list=(value:string)=>value.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean)
+export const list=(value='')=>value.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean)
 export function cookie(r:Request,name:string){
   return (r.headers.get('Cookie')??'').split(';').map(s=>s.trim()).find(s=>s.startsWith(name+'='))?.slice(name.length+1)??''
 }
@@ -31,7 +31,7 @@ export async function session(req:Request,env:Env){
   const token=cookie(req,sessionName)
   if (!token) return null
   const user=await env.DB.prepare('SELECT u.id,u.email,u.name,u.consentAt,u.shareContact,u.blocked,u.deleted FROM sessions s JOIN users u ON u.id=s.userId WHERE hash=? AND expires>? AND u.blocked=0 AND u.deleted=0').bind(await digest(token),Date.now()).first<User>()
-  return user && list(env.TESTER_EMAILS ?? '').includes(user.email.toLowerCase()) ? user : null
+  return user && list(env.TESTER_EMAILS).includes(user.email.toLowerCase()) ? user : null
 }
 export const admin=(u:User,e:Env)=>list(e.ADMIN_EMAILS).includes(u.email.toLowerCase())
 export function csvCell(value:unknown){

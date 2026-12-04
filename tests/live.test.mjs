@@ -76,3 +76,21 @@ test('logout, coordinator block and deletion revoke existing sessions and person
   assert.equal((await env.call('requests',gone)).status,401)
   assert.deepEqual(await env.db.prepare('SELECT email,phone,digitalId,deleted FROM users WHERE id=?').bind(user.id).first(),{email:null,phone:'',digitalId:'',deleted:1})
 })
+test('unset operator settings fail closed with a clear message instead of crashing',async()=>{
+  for(const name of ['GOOGLE_CLIENT_ID','ALLOWED_EMAIL_DOMAINS','TESTER_EMAILS']){
+    const partial=await runtime({omit:[name]})
+    try{
+      await partial.enable()
+      const challenge=await partial.call('challenge','',{})
+      assert.equal(challenge.status,503,name)
+      assert.match((await challenge.json()).error,/not configured/)
+    }finally{await partial.mf.dispose()}
+  }
+  const noAdmins=await runtime({omit:['ADMIN_EMAILS']})
+  try{
+    await noAdmins.enable()
+    const me=await noAdmins.call('me',await noAdmins.enroll('requester'))
+    assert.equal(me.status,200)
+    assert.equal((await me.json()).coordinator,false)
+  }finally{await noAdmins.mf.dispose()}
+})

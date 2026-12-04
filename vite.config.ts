@@ -14,8 +14,14 @@ function offlineShell():Plugin {
     // Only the build can populate this cache. Runtime responses are never written.
     this.emitFile({type:'asset',fileName:'sw.js',source:`
 const files = ${JSON.stringify(files)};
-const cacheName = 'get-it-static-' + ${JSON.stringify(files.find(f=>f.endsWith('.js')))};
-self.addEventListener('install', e => e.waitUntil(caches.open(cacheName).then(c => c.addAll(files)).then(() => self.skipWaiting())));
+const cacheName = 'get-it-static-v2-' + ${JSON.stringify(files.find(f=>f.endsWith('.js')))};
+// Cloudflare redirects /index.html and /offline.html. A browser rejects a redirected response for a page load, so store a clean copy.
+async function store(cache, file) {
+  const r = await fetch(file);
+  if (!r.ok) throw new Error('Could not cache ' + file);
+  await cache.put(file, r.redirected ? new Response(await r.blob(), {status: r.status, headers: r.headers}) : r);
+}
+self.addEventListener('install', e => e.waitUntil(caches.open(cacheName).then(c => Promise.all(files.map(f => store(c, f)))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const key of await caches.keys()) if (key.startsWith('get-it-static-') && key !== cacheName) await caches.delete(key);
   await self.clients.claim();
