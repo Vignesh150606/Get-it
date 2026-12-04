@@ -1,0 +1,8 @@
+{
+  "name":"get-it-campus-live",
+  "main":"worker/index.ts",
+  "compatibility_date":"2026-12-04",
+  "assets":{"directory":"./dist","not_found_handling":"single-page-application","run_worker_first":["/api/*"]},
+  "d1_databases":[{"binding":"DB","database_name":"get-it-campus","database_id":"00000000-0000-4000-8000-000000000001","migrations_dir":"migrations"}],
+  "vars":{"ALLOWED_EMAIL_DOMAINS":"campus.example","ADMIN_EMAILS":"","GOOGLE_CLIENT_ID":""}
+}

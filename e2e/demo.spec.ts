@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { mkdir } from 'node:fs/promises'
+
 
 test('a judge posts, switches people, completes a pickup and earns a badge offline', async ({page,context,baseURL})=>{
   const api:string[]=[], errors:string[]=[]
@@ -13,11 +13,11 @@ test('a judge posts, switches people, completes a pickup and earns a badge offli
   const shot=async(name:string)=>{
     await expect(page.locator('h1')).toBeVisible()
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(375)
-    await page.screenshot({path:'docs/screenshots/'+name+'.png',fullPage:true,animations:'disabled'})
+    await page.screenshot({path:test.info().outputPath(name+'.png'),fullPage:true,animations:'disabled'})
   }
   const nav=(name:string)=>page.getByRole('navigation',{name:'Demo screens'}).getByRole('link',{name,exact:true})
   const who=page.getByLabel('Switch person')
-  await mkdir('docs/screenshots',{recursive:true})
+
   await page.goto('/demo')
   await page.evaluate(()=>document.fonts.ready)
   await shot('board')

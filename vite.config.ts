@@ -1,5 +1,33 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwind from '@tailwindcss/vite'
+import { brand } from './src/config/brand'
 
-export default defineConfig({ plugins: [react(), tailwind()] })
+function offlineShell():Plugin {
+  return {name:'static-campus-shell',apply:'build',enforce:'post',generateBundle(_,bundle){
+    const files=['/index.html','/manifest.webmanifest','/icon-192.png','/icon-512.png',...Object.keys(bundle).filter(f=>f.startsWith('assets/')).map(f=>'/'+f)]
+    this.emitFile({type:'asset',fileName:'manifest.webmanifest',source:JSON.stringify({
+      name:brand.name+' campus volunteers',short_name:brand.name,id:'/',start_url:'/',scope:'/',display:'standalone',
+      theme_color:brand.colors.crimson,background_color:brand.colors.paper,
+      icons:[192,512].map(size=>({src:'/icon-'+size+'.png',sizes:size+'x'+size,type:'image/png'}))
+    })})
+    // Only the build can populate this cache. Runtime responses are never written.
+    this.emitFile({type:'asset',fileName:'sw.js',source:`
+const files = ${JSON.stringify(files)};
+const cacheName = 'get-it-static-' + ${JSON.stringify(files.find(f=>f.endsWith('.js')))};
+self.addEventListener('install', e => e.waitUntil(caches.open(cacheName).then(c => c.addAll(files)).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  for (const key of await caches.keys()) if (key.startsWith('get-it-static-') && key !== cacheName) await caches.delete(key);
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch', e => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== self.location.origin || url.search || url.pathname.startsWith('/api/')) return;
+  const shell = e.request.mode === 'navigate' && (url.pathname === '/' || url.pathname === '/demo' || url.pathname.startsWith('/demo/'));
+  const path = shell ? '/index.html' : url.pathname;
+  if (!files.includes(path)) return;
+  e.respondWith(caches.open(cacheName).then(c => c.match(path)).then(hit => hit || fetch(e.request)));
+});`})
+  }}
+}
+export default defineConfig({plugins:[react(),tailwind(),offlineShell()]})

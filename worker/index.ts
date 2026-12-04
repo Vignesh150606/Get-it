@@ -1,0 +1,76 @@
+import { ZodError, z } from 'zod'
+import { profileInput, type Action } from '../src/domain/rules'
+import { auth } from './auth'
+import { admin, cookie, cookieValue, csvCell, digest, Failure, json, session, sessionName, type Env } from './http'
+import { applyAction, board, create, detail, readTask, restrictUser } from './pickups'
+
+async function route(req:Request,e:Env) {
+  const url=new URL(req.url), p=url.pathname, post=req.method==='POST', get=req.method==='GET'
+  if(!get && (!post || req.headers.get('Origin')!==url.origin || req.headers.get('X-Get-It')!=='1' || !req.headers.get('Content-Type')?.startsWith('application/json'))) throw new Failure(403,'Same-origin JSON required.')
+  const db=e.DB
+  if(post && p==='/api/logout'){
+    await db.prepare('DELETE FROM sessions WHERE hash=?').bind(await digest(cookie(req,sessionName))).run()
+    return json({ok:true},200,{'Set-Cookie':cookieValue(sessionName,'',0)})
+  }
+  if(await db.prepare("SELECT value FROM settings WHERE key='LIVE_MODE'").first('value')!=='on') throw new Failure(503,'Live mode is switched off.')
+  if(post && (p==='/api/challenge'||p==='/api/login')) return auth(req,e,p.slice(5))
+  const u=await session(req,e)
+  if(get && p==='/api/me') return json(u?{id:u.id,name:u.name,profile:!!u.consentAt,shareContact:!!u.shareContact,coordinator:admin(u,e)}:null)
+  if(!u) throw new Failure(401,'Sign in again to use live mode.')
+  if(post){
+    await db.batch([
+      db.prepare('DELETE FROM sessions WHERE hash IN (SELECT hash FROM sessions WHERE expires<? LIMIT 20)').bind(Date.now()),
+      db.prepare("DELETE FROM tasks WHERE id IN (SELECT id FROM tasks WHERE (status IN ('completed','cancelled','expired','unconfirmed') OR (status='open' AND expires<?) OR (status='handed_over' AND handedOverAt<?)) AND updated<? AND NOT EXISTS(SELECT 1 FROM reports WHERE task=tasks.id AND closed=0) LIMIT 20)").bind(Date.now(),Date.now()-43200000,Date.now()-30*86400000),
+    ])
+  }
+  if(post && p==='/api/profile'){
+    const f=profileInput.parse(await req.json())
+    await db.prepare('UPDATE users SET name=?,phone=?,digitalId=?,consentAt=?,shareContact=? WHERE id=? AND deleted=0 AND blocked=0').bind(f.name,f.phone,f.digitalId??'',Date.now(),+f.shareContact,u.id).run()
+    return json({ok:true})
+  }
+  if(post && p==='/api/delete'){
+    await db.batch([db.prepare("UPDATE users SET sub=NULL,email=NULL,name='',phone='',digitalId='',consentAt=NULL,shareContact=0,deleted=1 WHERE id=?").bind(u.id),...restrictUser(db,u.id)])
+    return json({ok:true},200,{'Set-Cookie':cookieValue(sessionName,'',0)})
+  }
+  if(!u.consentAt) throw new Failure(403,'Complete your profile and consent first.')
+  if(p==='/api/requests' && get) return board(e,u,url.searchParams.get('scope')??'open')
+  if(p==='/api/requests' && post) return create(req,e,u)
+  const match=p.match(/^\/api\/requests\/([\w-]+)$/)
+  if(match){
+    const task=await readTask(e,match[1])
+    if(task.status!=='open' && task.requester!==u.id && task.volunteer!==u.id && !admin(u,e))throw new Failure(404,'Pickup unavailable.')
+    if(get) return detail(task,e,u)
+    const input=z.strictObject({action:z.enum(['accept','collect','handover','confirm','release','cancel','failedPickup','dispute','resolveCancelled','resolveReceived']),reason:z.enum(['Missed handover','Unwanted contact','Unsafe pickup']).optional()}).parse(await req.json())
+    return applyAction(e,u,task,input.action as Action,input.reason)
+  }
+  if(p.startsWith('/api/admin/') && admin(u,e)){
+    if(get && p==='/api/admin/reports') return json((await db.prepare('SELECT id,task,target,reason,closed FROM reports ORDER BY closed,rowid DESC LIMIT 30').all()).results)
+    if(post && p==='/api/admin/block'){
+      const {report}=z.strictObject({report:z.string()}).parse(await req.json())
+      const target=await db.prepare('SELECT target FROM reports WHERE id=? AND closed=0').bind(report).first<string>('target')
+      if(!target || target===u.id) throw new Failure(409,'No eligible account on this case.')
+      await db.batch([db.prepare('UPDATE users SET blocked=1 WHERE id=?').bind(target),...restrictUser(db,target)])
+      return json({ok:true})
+    }
+    if(post && p==='/api/admin/revoke'){
+      const {request}=z.strictObject({request:z.string()}).parse(await req.json())
+      const result=await db.prepare('UPDATE credits SET revoked=1 WHERE request=? AND revoked=0').bind(request).run()
+      if(!result.meta.changes) throw new Failure(404,'No active credit for this request.')
+      return json({ok:true})
+    }
+    if(get && p==='/api/admin/export'){
+      const month=z.string().regex(/^\d{4}-(0[1-9]|1[012])$/).parse(url.searchParams.get('month'))
+      const rows=await db.prepare('SELECT u.name,u.digitalId,c.day,count(*) AS count FROM credits c JOIN users u ON u.id=c.volunteer WHERE c.day>=? AND c.day<=? AND c.revoked=0 AND u.deleted=0 GROUP BY u.id,c.day ORDER BY c.day,u.name').bind(month+'-01',month+'-31').all()
+      const body=['Name,Digital ID,Date,Count',...rows.results.map(r=>[r.name,r.digitalId,r.day,r.count].map(csvCell).join(','))].join('\r\n')
+      return new Response(body,{headers:{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="service-'+month+'.csv"','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}})
+    }
+  }
+  throw new Failure(404,'Unavailable.')
+}
+export default {async fetch(req:Request,e:Env){
+  try{return await route(req,e)}catch(err){
+    if(err instanceof Failure)return json({error:err.message},err.status)
+    if(err instanceof ZodError||err instanceof SyntaxError)return json({error:'Check the submitted fields.'},400)
+    return json({error:'Live service is temporarily unavailable.'},503)
+  }
+}}

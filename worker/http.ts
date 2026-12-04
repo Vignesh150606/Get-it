@@ -1,0 +1,39 @@
+export interface Env {
+  DB: D1Database
+  GOOGLE_CLIENT_ID: string
+  NONCE_SECRET: string
+  ALLOWED_EMAIL_DOMAINS: string
+  ADMIN_EMAILS: string
+}
+export class Failure extends Error {
+  constructor(readonly status: number, message: string) { super(message) }
+}
+export function json(value: unknown, status=200, headers?: HeadersInit) {
+  const out=new Headers(headers)
+  out.set('Content-Type','application/json')
+  out.set('Cache-Control','private, no-store')
+  out.set('X-Content-Type-Options','nosniff')
+  return new Response(JSON.stringify(value),{status,headers:out})
+}
+export const list=(value:string)=>value.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean)
+export function cookie(r:Request,name:string){
+  return (r.headers.get('Cookie')??'').split(';').map(s=>s.trim()).find(s=>s.startsWith(name+'='))?.slice(name.length+1)??''
+}
+export const cookieValue=(name:string,value:string,age:number)=>name+'='+value+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+age
+export async function digest(value:string){
+  const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)))
+  return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')
+}
+export const sessionName='__Host-getit_session', nonceName='__Host-getit_nonce'
+export interface User {id:string; email:string; name:string; consentAt:number|null; shareContact:number; blocked:number; deleted:number}
+export async function session(req:Request,env:Env){
+  const token=cookie(req,sessionName)
+  if (!token) return null
+  return env.DB.prepare('SELECT u.id,u.email,u.name,u.consentAt,u.shareContact,u.blocked,u.deleted FROM sessions s JOIN users u ON u.id=s.userId WHERE hash=? AND expires>? AND u.blocked=0 AND u.deleted=0').bind(await digest(token),Date.now()).first<User>()
+}
+export const admin=(u:User,e:Env)=>list(e.ADMIN_EMAILS).includes(u.email.toLowerCase())
+export function csvCell(value:unknown){
+  let text=String(value??'')
+  if (/^[\t\r\n]|^\s*[=+@-]/u.test(text)) text="'"+text
+  return '"'+text.replaceAll('"','""')+'"'
+}

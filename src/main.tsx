@@ -9,6 +9,9 @@ import { brand } from './config/brand'
 import { GateIllustration } from './GateIllustration'
 import './style.css'
 import { DemoApp } from './demo/Demo'
+import { Live } from './live/Live'
+import { Privacy } from './live/Privacy'
+import { Install } from './Install'
 import { seed } from './demo/model'
 
 for (const [key, value] of Object.entries(brand.colors)) {
@@ -55,12 +58,14 @@ function Message({ missing = false }: {missing?: boolean}) {
 function App() {
   const { pathname } = useLocation()
   useEffect(() => {
-    document.title = brand.name + ' · ' + (pathname === '/' ? 'Campus volunteers' : pathname.startsWith('/demo') ? 'Campus demo' : pathname === '/app' ? 'Campus sign-in' : 'Page not found')
+    document.title = brand.name + ' · ' + (pathname === '/' ? 'Campus volunteers' : pathname.startsWith('/demo') ? 'Campus demo' : pathname === '/app' ? 'Campus live mode' : pathname === '/privacy' ? 'Privacy' : 'Page not found')
     window.scrollTo(0, 0)
   }, [pathname])
   return <><a className="skip" href="#main">Skip to content</a><header><div className="wrap bar"><Link to="/" className="wordmark"><Mark/>{brand.name}</Link><nav aria-label="Main navigation"><Link to="/demo">Pickup demo</Link></nav></div></header>
-    <main id="main" tabIndex={-1}><Routes><Route path="/" element={<Landing/>}/><Route path="/demo/*" element={<DemoApp/>}/><Route path="/app" element={<Message/>}/><Route path="*" element={<Message missing/>}/></Routes></main>
-    <footer className="wrap"><Link className="wordmark" to="/"><Mark/>{brand.name}</Link><span>Student volunteer project</span></footer></>
+    <main id="main" tabIndex={-1}><Routes><Route path="/" element={<Landing/>}/><Route path="/demo/*" element={<DemoApp/>}/><Route path="/app" element={<Live/>}/><Route path="/privacy" element={<Privacy/>}/><Route path="*" element={<Message missing/>}/></Routes></main>
+    <footer className="wrap"><Link className="wordmark" to="/"><Mark/>{brand.name}</Link><Install/><span>Student volunteer project</span></footer></>
 }
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register('/sw.js').catch(()=>{})
 
 createRoot(document.getElementById('root')!).render(<BrowserRouter><App/></BrowserRouter>)

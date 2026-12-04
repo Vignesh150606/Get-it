@@ -5,3 +5,8 @@ dist/
 .env.local
 playwright-report/
 test-results/
+
+.wrangler/
+wrangler.pilot.jsonc
+.dev.vars.*
+!.dev.vars.example

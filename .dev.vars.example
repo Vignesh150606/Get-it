@@ -1,0 +1,4 @@
+NONCE_SECRET=replace-with-a-random-secret-of-at-least-32-characters
+GOOGLE_CLIENT_ID=replace-with-web-client-id.apps.googleusercontent.com
+ALLOWED_EMAIL_DOMAINS=campus.example
+ADMIN_EMAILS=coordinator@campus.example

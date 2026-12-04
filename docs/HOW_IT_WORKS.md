@@ -23,6 +23,18 @@ Switch person changes the viewpoint and preserves the selected pickup. Reset ask
 
 ## What runs where
 
-Cloudflare can serve the built HTML, JavaScript, CSS and bundled fonts as static files. Once those files load, nothing in the demo lifecycle needs network access. The optional outbound share link is separate. Each browser has its own copy of the fictional campus. A judge can play every role alone. Google sign-in, shared live records and server-enforced permissions belong to the optional Phase 3 backend. A real pilot also needs operator verification.
+Cloudflare can serve the built HTML, JavaScript, CSS and bundled fonts as static files. Once those files load, nothing in the demo lifecycle needs network access. The optional outbound share link is separate. Each browser has its own copy of the fictional campus. A judge can play every role alone. The optional Phase 3 backend implements Google sign-in, shared live records and server-enforced permissions at /app. A real pilot also needs operator verification.
 
 The Playwright test drives the built website in an isolated Chrome context, blocks API and external requests, switches offline and checks post through badge, thanks, opt-in recognition, reporting, blocking and reset. The mobile gallery records the same run. [375 px screenshots](screenshots/README.md) · [Deployment steps](DEPLOY.md).
+
+## How live campus mode differs
+
+The public home page and judging demo still use static files. Only /app calls the same-origin API. The two pickup adapters implement the same list, create and action operations. The demo applies domain rules to fictional browser state. The live Worker reads D1 and checks identity, assignment and custody before making a change. Live lists refresh when someone acts or taps Refresh.
+
+Google sends the live site a signed ID token. The Worker verifies the signature, audience, issuer, expiry, verified email, allowed hosted domain and nonce bound to the browser by a short-lived signed cookie. It exchanges that credential for a random session cookie. D1 stores a hash of the session token and checks the account on each request. Logout, blocking and deletion revoke sessions. A coordinator's authority comes from a server-side email list.
+
+A single conditional database update assigns an open pickup. If two volunteers tap at the same time, one update wins. On confirmation, D1 checks the volunteer's count and the unordered pair's count for the India calendar day inside the same transaction as the request change. A coordinator can resolve a disputed handover, block an account, revoke a credit and export a monthly CSV. Phone numbers are excluded. Text fields that could execute as spreadsheet formulas are escaped.
+
+The installable app stores the built shell, fonts, icons, styles and scripts. The service worker can open the fictional demo offline. It never writes a response received during an API request into Cache Storage. All live API responses carry private, no-store headers. Contact details are rendered from a fresh matched-detail response and are kept out of browser storage.
+
+The database LIVE_MODE switch takes effect on the next API request. If live mode is disabled, login fails or a free-tier service is busy, /app offers the static demo. A real pilot requires operator and college verification. [Setup and verification](SETUP_LIVE.md). The privacy notice is available at /privacy.

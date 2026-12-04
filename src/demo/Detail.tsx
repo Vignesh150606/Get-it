@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { demoAdapter } from './adapter'
 import { Link } from 'react-router-dom'
 import { matchedContact, statusAt, type Action } from '../domain/rules'
 import { changeTask, date, names, phrases, recognition, safety, time, type Demo, type Pickup } from './model'
@@ -16,7 +17,7 @@ export function Detail({d,t,save,now}:{d:Demo,t:Pickup,save:(next:Demo)=>void,no
   if (state!=='open' && !owner && !helper && d.who!=='Meera') return <><h1>Pickup unavailable</h1><Link to="/demo">Return to the board</Link></>
   const contact=matchedContact(t,d.who,d.people,now)
   const act=(action:Action)=>{
-    try {save(changeTask(d,t.id,action,Date.now()));setError('')} catch(e){setError((e as Error).message)}
+    try {demoAdapter(d,save,Date.now()).act(t.id,action);setError('')} catch(e){setError((e as Error).message)}
   }
   const action=(label:string,a:Action,primary=false)=><button className={primary?'button':'secondary'} onClick={()=>act(a)}>{label}</button>
   function report(){

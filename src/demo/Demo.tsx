@@ -1,13 +1,15 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { canPost, monthlyLeaderboard, points, requestInput, statusAt } from '../domain/rules'
-import { blockPerson, changeTask, date, loadDemo, names, recognition, seed, storageKey, time, type Demo, type Pickup } from './model'
+import { canPost, monthlyLeaderboard, points, requestInput } from '../domain/rules'
+import { blockPerson, changeTask, date, loadDemo, names, recognition, seed, storageKey, time, type Demo } from './model'
+import { demoAdapter } from './adapter'
+import type { Card } from '../domain/adapter'
 import { Detail, SafetyCard } from './Detail'
 import './demo.css'
 
-function Cards({rows,now}:{rows:Pickup[],now:number}) {
+function Cards({rows}:{rows:Card[]}) {
   return <div className="cards">{rows.length?rows.map(t=><Link key={t.id} className="pickup" to={'/demo/pickup/'+t.id}>
-    <span className="cardMeta"><span className="chip">{names[statusAt(t,now)]}</span>{t.priority && <span>Priority</span>}</span>
+    <span className="cardMeta"><span className="chip">{names[t.status]}</span>{t.priority && <span>Priority</span>}</span>
     <h2>{t.item}</h2><p>Main gate <span aria-hidden="true">→</span> {t.point}</p><small>{date(t.startsAt)} · {time(t.startsAt)} IST</small>
   </Link>):<p className="notice">No pickups here yet. <Link to="/demo">Browse the board</Link> or <Link to="/demo/create">post a pickup</Link>.</p>}</div>
 }
@@ -22,8 +24,8 @@ function Create({d,save}:{d:Demo,save:(next:Demo)=>void}){
     const startsAt=now+Number(form.get('window'))*60_000
     const parsed=requestInput.safeParse({item:form.get('item'),point:form.get('point'),startsAt,endsAt:startsAt+15*60_000,priority:form.has('priority'),prepaidAndEligible:form.has('eligible')})
     if(!parsed.success){setError('Check the pickup details and eligibility.');return}
-    const task:Pickup={...parsed.data,id:crypto.randomUUID(),requester:d.who,volunteer:null,status:'open',events:[{label:'Posted',at:now}]}
-    save({...d,tasks:[task,...d.tasks]});go('/demo/pickup/'+task.id)
+    const id=demoAdapter(d,save,now).create(parsed.data)
+    go('/demo/pickup/'+id)
   }
   return <><h1>Post a pickup</h1><p>Tell a volunteer what to collect from the main gate.</p><form className="panel form" onSubmit={submit}>
     <label>Item<select name="item">{['Sealed meal','Snack box','Small parcel'].map(x=><option key={x}>{x}</option>)}</select></label>
@@ -47,7 +49,7 @@ export function DemoApp(){
   useEffect(()=>{try{localStorage.setItem(storageKey,JSON.stringify(d))}catch{setMemory(true)}setNow(Date.now())},[d])
   useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),15_000);return ()=>clearInterval(timer)},[])
   const task=d.tasks.find(t=>'/demo/pickup/'+t.id===pathname)
-  const open=d.tasks.filter(t=>statusAt(t,now)==='open').sort((a,b)=>Number(b.priority)-Number(a.priority)||a.endsAt-b.endsAt||a.startsAt-b.startsAt)
+  const open=demoAdapter(d,save,now).list('open').sort((a,b)=>Number(b.priority)-Number(a.priority)||a.endsAt-b.endsAt||a.startsAt-b.startsAt)
   const counts=d.ledger.filter(c=>!c.revoked)
   function pref(key:'shareContact'|'leaderboard',value:boolean){save({...d,people:d.people.map(p=>p.id===person.id?{...p,[key]:value}:p)})}
   const nav=[['','Board'],['mine','My requests'],['fetches','My fetches'],['profile','Profile'],['leaders','Leaderboard'],['safety','Safety']]
@@ -63,11 +65,11 @@ export function DemoApp(){
       <p>Try both sides in two minutes. Post as Anu, switch to Kavin to accept, collect and hand over, then switch back to Anu to confirm. Or try the open lunch below.</p></aside>}
       <div className="filters"><label>Item<select value={filter} onChange={e=>setFilter(e.target.value)}>{['All items','Sealed meal','Snack box','Small parcel'].map(x=><option key={x}>{x}</option>)}</select></label>
       <label>Meeting point<select value={point} onChange={e=>setPoint(e.target.value)}>{['All points',...points].map(x=><option key={x}>{x}</option>)}</select></label></div>
-      <Cards rows={open.filter(t=>(filter==='All items'||t.item===filter)&&(point==='All points'||t.point===point))} now={now}/>
+      <Cards rows={open.filter(t=>(filter==='All items'||t.item===filter)&&(point==='All points'||t.point===point))}/>
       <p className="metrics">Sample activity · {open.length} open pickups · {counts.length} credited handovers</p></>}
     {page==='create' && <Create d={d} save={save}/>}
     {page==='pickup' && (task?<Detail key={task.id+person.id} t={task} d={d} save={save} now={now}/>:<h1>Pickup unavailable</h1>)}
-    {(page==='mine'||page==='fetches') && <><h1>{page==='mine'?'My requests':'My fetches'}</h1><Cards rows={d.tasks.filter(t=>(page==='mine'?t.requester:t.volunteer)===person.id)} now={now}/></>}
+    {(page==='mine'||page==='fetches') && <><h1>{page==='mine'?'My requests':'My fetches'}</h1><Cards rows={demoAdapter(d,save,now).list(page==='mine'?'mine':'fetches')}/></>}
     {page==='profile' && <><h1>Volunteer profile</h1><article className="panel"><h2>{person.name}</h2><p>{counts.filter(c=>c.volunteer===person.id).length} credited fetches</p>
       <h3>Service badges</h3>{recognition(d,person.id).length?recognition(d,person.id).map(b=><span key={b.n} className="award">✦ {b.label} · {b.n}</span>):<p>Your first credited fetch earns the First fetch badge.</p>}
       <small>Milestones at 1, 5, 10 and 25 credited fetches.</small></article>
