@@ -26,12 +26,14 @@ export async function digest(value:string){
   return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')
 }
 export const sessionName='__Host-getit_session', nonceName='__Host-getit_nonce'
-export interface User {id:string; email:string; name:string; consentAt:number|null; shareContact:number; blocked:number; deleted:number}
+// Any account on an allowed college domain is approved. Other addresses must be listed one by one.
+export const approved=(email:string,env:Env)=>list(env.TESTER_EMAILS).includes(email)||list(env.ALLOWED_EMAIL_DOMAINS).includes(email.split('@')[1]??'')
+export interface User {id:string; email:string; name:string; phone:string; digitalId:string; consentAt:number|null; shareContact:number; blocked:number; deleted:number}
 export async function session(req:Request,env:Env){
   const token=cookie(req,sessionName)
   if (!token) return null
-  const user=await env.DB.prepare('SELECT u.id,u.email,u.name,u.consentAt,u.shareContact,u.blocked,u.deleted FROM sessions s JOIN users u ON u.id=s.userId WHERE hash=? AND expires>? AND u.blocked=0 AND u.deleted=0').bind(await digest(token),Date.now()).first<User>()
-  return user && list(env.TESTER_EMAILS).includes(user.email.toLowerCase()) ? user : null
+  const user=await env.DB.prepare('SELECT u.id,u.email,u.name,u.phone,u.digitalId,u.consentAt,u.shareContact,u.blocked,u.deleted FROM sessions s JOIN users u ON u.id=s.userId WHERE hash=? AND expires>? AND u.blocked=0 AND u.deleted=0').bind(await digest(token),Date.now()).first<User>()
+  return user && approved(user.email.toLowerCase(),env) ? user : null
 }
 export const admin=(u:User,e:Env)=>list(e.ADMIN_EMAILS).includes(u.email.toLowerCase())
 export function csvCell(value:unknown){

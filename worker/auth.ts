@@ -1,9 +1,9 @@
 import { createRemoteJWKSet, jwtVerify, SignJWT } from 'jose'
-import { cookie, cookieValue, digest, Failure, json, list, nonceName, sessionName, type Env } from './http'
+import { approved, cookie, cookieValue, digest, Failure, json, list, nonceName, sessionName, type Env } from './http'
 const keys=createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'))
 
 export async function auth(req:Request,env:Env,op:string){
-  if (!env.NONCE_SECRET || env.NONCE_SECRET.length<32 || !env.GOOGLE_CLIENT_ID || !list(env.TESTER_EMAILS).length) throw new Failure(503,'Campus sign-in is not configured.')
+  if (!env.NONCE_SECRET || env.NONCE_SECRET.length<32 || !env.GOOGLE_CLIENT_ID || !(list(env.ALLOWED_EMAIL_DOMAINS).length || list(env.TESTER_EMAILS).length)) throw new Failure(503,'Campus sign-in is not configured.')
   const secret=new TextEncoder().encode(env.NONCE_SECRET)
   if (op==='challenge'){
     const nonce=crypto.randomUUID()
@@ -21,10 +21,10 @@ export async function auth(req:Request,env:Env,op:string){
     // Google is authoritative for @gmail.com addresses. A personal one is accepted only when the operator listed that exact address.
     const invited=payload.hd===undefined&&payload.email.toLowerCase().endsWith('@gmail.com')&&list(env.TESTER_EMAILS).includes(payload.email.toLowerCase())
     if(!college&&!invited)
-      throw new Failure(401,'Use your college Google account, or the Gmail address named in your pilot invitation. Other accounts cannot join this pilot.')
+      throw new Failure(401,'Use your college Google account, or a Gmail address the coordinator has listed. Other accounts cannot join.')
     sub=payload.sub!;email=payload.email.toLowerCase();nonce=payload.nonce
   }catch(err){if(err instanceof Failure)throw err;throw new Failure(401,'Google sign-in could not be verified. Retry with an allowed campus account.')}
-  if(!list(env.TESTER_EMAILS).includes(email)) throw new Failure(403,'This pilot is limited to named testers. Ask the coordinator about your invitation.')
+  if(!approved(email,env)) throw new Failure(403,'This account is not approved for this campus app. Ask the coordinator.')
   const token=crypto.randomUUID()+crypto.randomUUID()
   const [,created]=await env.DB.batch([
     env.DB.prepare('INSERT INTO users(id,sub,email) VALUES(?,?,?) ON CONFLICT(sub) DO UPDATE SET email=excluded.email').bind(crypto.randomUUID(),sub,email),

@@ -5,7 +5,7 @@ type InstallPrompt = Event & {
   prompt: () => Promise<void>
   userChoice: Promise<{outcome: 'accepted' | 'dismissed'}>
 }
-export function Install() {
+export function Install({show}: {show: boolean}) {
   const [prompt, setPrompt] = useState<InstallPrompt | null>(null)
   const [installed, setInstalled] = useState(() => matchMedia('(display-mode: standalone)').matches ||
     Boolean((navigator as Navigator & {standalone?:boolean}).standalone))
@@ -22,7 +22,7 @@ export function Install() {
       window.removeEventListener('appinstalled', done)
     }
   }, [])
-  if (installed || (!ios && !android && !prompt)) return null
+  if (!show || installed || (!ios && !android && !prompt)) return null
   async function install() {
     if (!prompt) return
     setPrompt(null)

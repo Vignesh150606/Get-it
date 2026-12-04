@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { demoAdapter } from './adapter'
 import { Link } from 'react-router-dom'
 import { matchedContact, statusAt, type Action } from '../domain/rules'
-import { changeTask, date, names, phrases, recognition, safety, time, type Demo, type Pickup } from './model'
+import { changeTask, names, phrases, recognition, safety, time, type Demo, type Pickup } from './model'
+import { Icon, ItemBadge, Route, StatusChip, Track, initial, when } from '../ui'
 
 export function SafetyCard() {
   return <aside className="safetyNote"><strong>Delivery code safety</strong><p>{safety}</p></aside>
@@ -28,13 +29,13 @@ export function Detail({d,t,save,now}:{d:Demo,t:Pickup,save:(next:Demo)=>void,no
     setReporting(false)
   }
   return <>
-    <Link className="back" to="/demo">← Pickup board</Link>
-    <div className="titleRow"><h1>{t.item}</h1><span role="status" className="chip"><span className="sr-only">Pickup status: </span>{names[state]}</span></div>
-    <article className="panel routePanel"><div className="routeStop"><small>Collect from rider</small><strong>Main gate</strong></div><div className="routeStop"><small>Meet requester</small><strong>{t.point}</strong></div><p>{date(t.startsAt)} · {time(t.startsAt)} – {time(t.endsAt)} IST</p></article>
-    {state==='open' && !owner && <><SafetyCard/>{action("I'll get it",'accept',true)}</>}
+    <Link className="back" to="/demo"><Icon name="back" size={18}/>Pickup board</Link>
+    <div className="detailHead"><ItemBadge item={t.item}/><h1>{t.item}</h1><StatusChip status={state} live/></div>
+    <article className="panel journey"><Route point={t.point}/><small>{when(t)}</small><Track status={state}/></article>
+    {state==='open' && !owner && <><SafetyCard/><div className="actions"><span className="wide">{action("I'll get it",'accept',true)}</span></div></>}
     {state==='open' && owner && <p className="notice">Waiting for a volunteer. Try switching to Kavin to accept this pickup.</p>}
-    {contact && <><article className="panel contact"><h2>Matched contact</h2><strong>{contact.name}</strong><p>{contact.phone} · fictional number</p><div className="row"><button disabled>Call</button><button disabled>WhatsApp</button></div><small>Contact buttons are disabled in the demo.</small></article><SafetyCard/></>}
-    <div className="row">
+    {contact && <><article className="panel contact"><h2>Matched contact</h2><div className="identity bare"><span className="avatar" aria-hidden="true">{initial(contact.name)}</span><span><strong>{contact.name}</strong><small>{contact.phone}, fictional number</small></span></div><div className="row"><button disabled>Call</button><button disabled>WhatsApp</button></div><small>Contact buttons are disabled in the demo.</small></article><SafetyCard/></>}
+    <div className="actions">
       {state==='accepted' && helper && <>{action('Collected at gate','collect',true)}{action('Release pickup','release')}{action('Couldn’t collect','failedPickup')}</>}
       {state==='collected' && helper && action('Handed over','handover',true)}
       {state==='handed_over' && owner && action('Confirm received','confirm',true)}

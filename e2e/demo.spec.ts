@@ -54,7 +54,7 @@ test('a judge posts, switches people, completes a pickup and earns a badge offli
   await expect(page.getByText('✦ First fetch · 1')).toBeVisible()
   await shot('profile')
   await nav('Leaderboard').click();await expect(page.getByText('Kavin',{exact:true})).toBeVisible();await shot('leaderboard')
-  await nav('Safety').click();await shot('safety')
+  await nav('Profile').click();await page.getByRole('link',{name:'Pickup safety'}).click();await shot('safety')
   await who.selectOption('Meera');await nav('Reports').click();await shot('reports')
   await page.getByRole('button',{name:'Block Kavin'}).click()
   await expect(page.getByRole('button',{name:'Block Kavin'})).toBeDisabled()

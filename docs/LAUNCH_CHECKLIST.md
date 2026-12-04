@@ -1,6 +1,6 @@
 # Launch checklist
 
-The competition link opens the fictional public demo. The live app at /app shares that site and Worker, deployed with wrangler.prod.jsonc. The separately approved live pilot uses real details only for named testers. Where sections 3 and 4 name wrangler.pilot.jsonc, use wrangler.prod.jsonc for this combined site. Owners perform these steps when ready.
+The competition link opens the fictional public demo. The live app at /app shares that site and Worker, deployed with wrangler.prod.jsonc. The live app admits any account on an allowed college domain, so complete the checks below before real campus use. Where sections 3 and 4 name wrangler.pilot.jsonc, use wrangler.prod.jsonc for this combined site. Owners perform these steps when ready.
 
 ## 1. Publish the competition build
 
@@ -30,11 +30,11 @@ pnpm exec wrangler deploy --config wrangler.prod.jsonc
 | Internal | A college-owned Cloud Organization project limits sign-in to that organization. Its admins control project access and app policies. Organization membership can include staff and alumni. | Prefer for an institution-owned pilot once the college agrees to operate it. |
 | Published External | Google accounts can attempt authorization. Public branding or additional scopes may require review. Publication increases the operator's support obligations. | Defer for this entry. It adds no benefit to the fictional public demo. |
 
-Every sign-in requires a verified email and a match in the private TESTER_EMAILS setting, plus either an allowed college hosted domain or an exactly listed @gmail.com address. Removing a tester from the configured list cuts access on subsequent authorized requests after the configuration update. The app cannot verify enrollment, age or who controls a typed phone number. [Google audience rules](https://support.google.com/cloud/answer/15549945?hl=en) · [Google token verification](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token). Checked 4 December 2026.
+Every sign-in requires a verified email. Any account on a domain in ALLOWED_EMAIL_DOMAINS is admitted. An @gmail.com address needs an exact match in the private TESTER_EMAILS setting. Removing a domain or listed address cuts access on subsequent requests after the configuration update, and the coordinator can block an individual account. The app cannot verify enrollment, age or who controls a typed phone number. [Google audience rules](https://support.google.com/cloud/answer/15549945?hl=en) · [Google token verification](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token). Checked 4 December 2026.
 
 - [ ] Obtain a named operator, college authorization, approved campus points and eligible tester list. Agree who checks eligibility, age and applicable consent before invitation, responds to incidents, owns the data and handles deletion, grievance requests, retention, exports and backups. Supply the coordinator's actual contact in each private invitation.
 - [ ] Follow [SETUP_LIVE.md](SETUP_LIVE.md) for exact D1, migration, OAuth, secret and separate pilot deploy steps. Register the exact pilot HTTPS origin. Keep real addresses, phone numbers, IDs, session cookies and secrets out of Git, screenshots and public material.
-- [ ] In the private pilot configuration, set TESTER_EMAILS to exact invited emails, and ADMIN_EMAILS to the coordinator subset. Include each coordinator in both. Apply the config to the pilot Worker. No database role insert is needed. Verify a coordinator sees Coordinator desk and a regular tester cannot open coordinator actions.
+- [ ] Set ALLOWED_EMAIL_DOMAINS to the college domain, TESTER_EMAILS to any individually listed Gmail addresses, and ADMIN_EMAILS to the coordinators. A coordinator outside the college domain must also be in TESTER_EMAILS. Apply the config to the pilot Worker. No database role insert is needed. Verify a coordinator sees Coordinator desk and a regular tester cannot open coordinator actions.
 - [ ] Confirm the free account limits and live sign-in with test accounts. If verification is incomplete on 12 December, keep LIVE_MODE off and submit the static URL.
 
 ## 3. Enable and rehearse on two phones

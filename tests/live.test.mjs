@@ -18,12 +18,15 @@ test('signed synthetic Google credentials require matching nonce, verified email
   for (const claims of [{email_verified:false},{hd:'other.invalid'},{nonce:'different'}])
     assert.equal((await env.login('invalid',claims)).status,401)
 })
-test('verified personal accounts and uninvited college accounts get actionable errors',async()=>{
+test('personal accounts are refused while any account on the allowed college domain gets in',async()=>{
   const personal=await env.login('requester',{hd:undefined})
   assert.match((await personal.json()).error,/college Google account/)
-  const uninvited=await env.login('not-in-pilot')
-  assert.equal(uninvited.status,403)
-  assert.match((await uninvited.json()).error,/named testers/)
+  const walkIn=await env.enroll('walk-in-student')
+  const me=await (await env.call('me',walkIn)).json()
+  assert.deepEqual([me.profile,me.email,me.phone,me.digitalId],[true,'walk-in-student@campus.invalid','9000000001','DEMO-ID'])
+  const alias=await env.login('alias',{email:'alias@other.invalid'})
+  assert.equal(alias.status,403)
+  assert.match((await alias.json()).error,/not approved/)
 })
 test('only an exactly listed Gmail address may sign in without a college domain',async()=>{
   const personal=email=>env.login(email,{email,hd:undefined})
@@ -84,12 +87,12 @@ test('logout, coordinator block and deletion revoke existing sessions and person
   assert.deepEqual(await env.db.prepare('SELECT email,phone,digitalId,deleted FROM users WHERE id=?').bind(user.id).first(),{email:null,phone:'',digitalId:'',deleted:1})
 })
 test('unset operator settings fail closed with a clear message instead of crashing',async()=>{
-  for(const name of ['GOOGLE_CLIENT_ID','TESTER_EMAILS']){
-    const partial=await runtime({omit:[name]})
+  for(const omit of [['GOOGLE_CLIENT_ID'],['ALLOWED_EMAIL_DOMAINS','TESTER_EMAILS']]){
+    const partial=await runtime({omit})
     try{
       await partial.enable()
       const challenge=await partial.call('challenge','',{})
-      assert.equal(challenge.status,503,name)
+      assert.equal(challenge.status,503,omit.join())
       assert.match((await challenge.json()).error,/not configured/)
     }finally{await partial.mf.dispose()}
   }

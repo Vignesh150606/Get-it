@@ -1,17 +1,16 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { canPost, monthlyLeaderboard, points, requestInput } from '../domain/rules'
-import { blockPerson, changeTask, date, loadDemo, names, recognition, seed, storageKey, time, type Demo } from './model'
+import { blockPerson, changeTask, loadDemo, recognition, seed, storageKey, type Demo } from './model'
 import { demoAdapter } from './adapter'
 import type { Card } from '../domain/adapter'
 import { Detail, SafetyCard } from './Detail'
-import './demo.css'
+import { Empty, Icon, PickupSummary, initial, type IconName } from '../ui'
+import '../app.css'
 
 function Cards({rows}:{rows:Card[]}) {
-  return <div className="cards">{rows.length?rows.map(t=><Link key={t.id} className="pickup" to={'/demo/pickup/'+t.id}>
-    <span className="cardMeta"><span className="chip"><span className="sr-only">Pickup status: </span>{names[t.status]}</span>{t.priority && <span>Priority</span>}</span>
-    <h2>{t.item}</h2><p>Main gate <span aria-hidden="true">→</span> {t.point}</p><small>{date(t.startsAt)} · {time(t.startsAt)} IST</small>
-  </Link>):<p className="notice">No pickups here yet. <Link to="/demo">Browse the board</Link> or <Link to="/demo/create">post a pickup</Link>.</p>}</div>
+  if(!rows.length)return <Empty title="No pickups here yet"><p><Link to="/demo">Browse the board</Link> or <Link to="/demo/create">post a pickup</Link>.</p></Empty>
+  return <div className="cards">{rows.map(t=><Link key={t.id} className="pickup" to={'/demo/pickup/'+t.id}><PickupSummary t={t}/></Link>)}</div>
 }
 
 function Create({d,save}:{d:Demo,save:(next:Demo)=>void}){
@@ -52,15 +51,15 @@ export function DemoApp(){
   const open=demoAdapter(d,save,now).list('open').sort((a,b)=>Number(b.priority)-Number(a.priority)||a.endsAt-b.endsAt||a.startsAt-b.startsAt)
   const counts=d.ledger.filter(c=>!c.revoked)
   function pref(key:'shareContact'|'leaderboard',value:boolean){save({...d,people:d.people.map(p=>p.id===person.id?{...p,[key]:value}:p)})}
-  const nav=[['','Board'],['mine','My requests'],['fetches','My fetches'],['profile','Profile'],['leaders','Leaderboard'],['safety','Safety']]
-  if(person.id==='Meera')nav.push(['reports','Reports'])
-  return <div className="desk wrap">
-    <div className="demoBar"><strong>Demo · fictional data</strong><label>Switch person<select aria-label="Switch person" value={d.who} onChange={e=>{save({...d,who:e.target.value});setResetting(false)}}>
+  const nav:[string,string,IconName][]=[['','Board','board'],['mine','My requests','requests'],['fetches','My fetches','fetches'],['leaders','Leaderboard','trophy'],['profile','Profile','profile']]
+  if(person.id==='Meera')nav.push(['reports','Reports','shield'])
+  return <div className="desk wrap withTabs">
+    <div className="demoBar"><strong>Fictional demo</strong><label><span>Switch person</span><select aria-label="Switch person" value={d.who} onChange={e=>{save({...d,who:e.target.value});setResetting(false)}}>
       {d.people.map(p=><option key={p.id} value={p.id}>{p.name}{p.id==='Anu'?' · requester':p.id==='Kavin'?' · volunteer':p.id==='Meera'?' · coordinator':''}</option>)}</select></label></div>
     {memory && <p role="status">Temporary demo. Changes last until this page closes.</p>}
-    <nav className="demoNav" aria-label="Demo screens">{nav.map(([path,label])=><NavLink key={label} end to={'/demo'+(path?'/'+path:'')}>{label}</NavLink>)}</nav>
+    <nav className="tabs" aria-label="Demo screens">{nav.map(([path,label,icon])=><NavLink key={label} className="tab" end to={'/demo'+(path?'/'+path:'')}><Icon name={icon}/><span>{label}</span></NavLink>)}</nav>
     {person.blocked?<><h1>Account blocked</h1><p>Switch demo person or reset to continue.</p></>:<>
-    {page==='board' && <><div className="titleRow"><h1>Pickup board</h1><Link className="button" to="/demo/create">Post a pickup</Link></div>
+    {page==='board' && <><div className="titleRow"><h1>Pickup board</h1></div><Link className="button fab" to="/demo/create"><Icon name="plus" size={20}/>Post a pickup</Link>
       {d.hint && <aside className="guide"><div><h2>Start here</h2><button aria-label="Dismiss Start here" onClick={()=>save({...d,hint:false})}>×</button></div>
       <p>Try both sides in two minutes. Post as Anu, switch to Kavin to accept, collect and hand over, then switch back to Anu to confirm. Or try the open lunch below.</p></aside>}
       <div className="filters"><label>Item<select value={filter} onChange={e=>setFilter(e.target.value)}>{['All items','Sealed meal','Snack box','Small parcel'].map(x=><option key={x}>{x}</option>)}</select></label>
@@ -70,12 +69,13 @@ export function DemoApp(){
     {page==='create' && <Create d={d} save={save}/>}
     {page==='pickup' && (task?<Detail key={task.id+person.id} t={task} d={d} save={save} now={now}/>:<h1>Pickup unavailable</h1>)}
     {(page==='mine'||page==='fetches') && <><h1>{page==='mine'?'My requests':'My fetches'}</h1><Cards rows={demoAdapter(d,save,now).list(page==='mine'?'mine':'fetches')}/></>}
-    {page==='profile' && <><h1>Volunteer profile</h1><article className="panel"><h2>{person.name}</h2><p>{counts.filter(c=>c.volunteer===person.id).length} credited fetches</p>
+    {page==='profile' && <><h1>Volunteer profile</h1><article className="identity"><span className="avatar" aria-hidden="true">{initial(person.name)}</span><span><strong>{person.name}</strong><small>{counts.filter(c=>c.volunteer===person.id).length} credited fetches</small></span></article><article className="panel">
       <h3>Service badges</h3>{recognition(d,person.id).length?recognition(d,person.id).map(b=><span key={b.n} className="award">✦ {b.label} · {b.n}</span>):<p>Your first credited fetch earns the First fetch badge.</p>}
       <small>Milestones at 1, 5, 10 and 25 credited fetches.</small></article>
       <section className="panel"><h2>Privacy settings</h2><p>This fictional profile gave contact consent at signup.</p>
       <label className="check"><input type="checkbox" checked={person.shareContact} onChange={e=>pref('shareContact',e.target.checked)}/>Share my number with my active match</label>
-      <label className="check"><input type="checkbox" checked={person.leaderboard} onChange={e=>pref('leaderboard',e.target.checked)}/>Show me on the monthly leaderboard</label></section></>}
+      <label className="check"><input type="checkbox" checked={person.leaderboard} onChange={e=>pref('leaderboard',e.target.checked)}/>Show me on the monthly leaderboard</label></section>
+      <nav className="menu" aria-label="Demo help"><Link to="/demo/safety">Pickup safety<Icon name="next" size={18}/></Link><Link to="/app">Sign in to the live app<Icon name="next" size={18}/></Link></nav></>}
     {page==='leaders' && <><h1>Monthly leaderboard</h1><p>Sample service credits for {new Intl.DateTimeFormat('en-IN',{month:'long',year:'numeric',timeZone:'Asia/Kolkata'}).format(now)}. Only opted-in volunteers appear.</p>
       <ol className="panel history">{monthlyLeaderboard(d.ledger,d.people.filter(p=>p.leaderboard&&!p.blocked).map(p=>p.id),now).map(([id,n])=><li key={id}><b>{id}</b><span>{n} {n===1?'credit':'credits'}</span></li>)}</ol><Link className="back" to="/demo/profile">Manage leaderboard preference</Link></>}
     {page==='safety' && <><h1>Safe pickups</h1><SafetyCard/><article className="panel"><h2>Meet in public</h2><p>Collect from the rider at the main gate. Hand over at the agreed public spot. Leave if you feel unsafe and contact campus support or a trusted adult.</p><h3>If plans change</h3><p>Release before pickup. After collection, use Report a problem in the pickup timeline so a coordinator can help. A dispute hides both contact numbers.</p></article></>}

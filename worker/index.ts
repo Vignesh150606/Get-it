@@ -15,7 +15,7 @@ async function route(req:Request,e:Env) {
   if(await db.prepare("SELECT value FROM settings WHERE key='LIVE_MODE'").first('value')!=='on') throw new Failure(503,'Live mode is switched off.')
   if(post && (p==='/api/challenge'||p==='/api/login')) return auth(req,e,p.slice(5))
   const u=await session(req,e)
-  if(get && p==='/api/me') return json(u?{id:u.id,name:u.name,profile:!!u.consentAt,shareContact:!!u.shareContact,coordinator:admin(u,e)}:null)
+  if(get && p==='/api/me') return json(u?{id:u.id,name:u.name,email:u.email,phone:u.phone,digitalId:u.digitalId,profile:!!u.consentAt,shareContact:!!u.shareContact,coordinator:admin(u,e)}:null)
   if(!u) throw new Failure(401,'Sign in again to use live mode.')
   if(post){
     await db.batch([
