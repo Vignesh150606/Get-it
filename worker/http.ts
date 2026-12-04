@@ -3,6 +3,7 @@ export interface Env {
   GOOGLE_CLIENT_ID: string
   NONCE_SECRET: string
   ALLOWED_EMAIL_DOMAINS: string
+  TESTER_EMAILS?: string
   ADMIN_EMAILS: string
 }
 export class Failure extends Error {
@@ -29,7 +30,8 @@ export interface User {id:string; email:string; name:string; consentAt:number|nu
 export async function session(req:Request,env:Env){
   const token=cookie(req,sessionName)
   if (!token) return null
-  return env.DB.prepare('SELECT u.id,u.email,u.name,u.consentAt,u.shareContact,u.blocked,u.deleted FROM sessions s JOIN users u ON u.id=s.userId WHERE hash=? AND expires>? AND u.blocked=0 AND u.deleted=0').bind(await digest(token),Date.now()).first<User>()
+  const user=await env.DB.prepare('SELECT u.id,u.email,u.name,u.consentAt,u.shareContact,u.blocked,u.deleted FROM sessions s JOIN users u ON u.id=s.userId WHERE hash=? AND expires>? AND u.blocked=0 AND u.deleted=0').bind(await digest(token),Date.now()).first<User>()
+  return user && list(env.TESTER_EMAILS ?? '').includes(user.email.toLowerCase()) ? user : null
 }
 export const admin=(u:User,e:Env)=>list(e.ADMIN_EMAILS).includes(u.email.toLowerCase())
 export function csvCell(value:unknown){

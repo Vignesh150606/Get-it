@@ -5,11 +5,11 @@ import { brand } from './src/config/brand'
 
 function offlineShell():Plugin {
   return {name:'static-campus-shell',apply:'build',enforce:'post',generateBundle(_,bundle){
-    const files=['/index.html','/manifest.webmanifest','/icon-192.png','/icon-512.png',...Object.keys(bundle).filter(f=>f.startsWith('assets/')).map(f=>'/'+f)]
+    const files=['/index.html','/offline.html','/manifest.webmanifest','/icon-192.png','/icon-512.png',...Object.keys(bundle).filter(f=>f.startsWith('assets/')).map(f=>'/'+f)]
     this.emitFile({type:'asset',fileName:'manifest.webmanifest',source:JSON.stringify({
       name:brand.name+' campus volunteers',short_name:brand.name,id:'/',start_url:'/',scope:'/',display:'standalone',
       theme_color:brand.colors.crimson,background_color:brand.colors.paper,
-      icons:[192,512].map(size=>({src:'/icon-'+size+'.png',sizes:size+'x'+size,type:'image/png'}))
+      icons:[192,512].map(size=>({src:'/icon-'+size+'.png',sizes:size+'x'+size,type:'image/png',purpose:'any maskable'}))
     })})
     // Only the build can populate this cache. Runtime responses are never written.
     this.emitFile({type:'asset',fileName:'sw.js',source:`
@@ -22,8 +22,13 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 })()));
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== self.location.origin || url.search || url.pathname.startsWith('/api/')) return;
+  if (e.request.method !== 'GET' || url.origin !== self.location.origin || url.pathname === '/api' || url.pathname.startsWith('/api/')) return;
   const shell = e.request.mode === 'navigate' && (url.pathname === '/' || url.pathname === '/demo' || url.pathname.startsWith('/demo/'));
+  if (!shell && e.request.mode === 'navigate' && url.pathname !== '/offline.html') {
+    e.respondWith(fetch(e.request).catch(() => caches.open(cacheName).then(c => c.match('/offline.html'))));
+    return;
+  }
+  if (url.search && !shell) return;
   const path = shell ? '/index.html' : url.pathname;
   if (!files.includes(path)) return;
   e.respondWith(caches.open(cacheName).then(c => c.match(path)).then(hit => hit || fetch(e.request)));

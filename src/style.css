@@ -38,6 +38,14 @@ h2 { font-size: clamp(30px,3vw,45px); line-height: 1.2; letter-spacing: -.045em;
 h3 { font-size: 22px; font-weight: 600; }
 .steps p,.privacy p,.interior > p { color: var(--muted); }
 .privacy { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding-block: 56px; align-items: center; }
+footer { flex-wrap:wrap; }
+footer nav { display:flex; gap:14px; flex-wrap:wrap; }
+footer nav a, .form a { text-decoration:underline; text-underline-offset:3px; }
+.installCard { padding:18px 0; border-top:1px solid #cdd0c3; }
+.installCard h2 { font-size:26px; margin-bottom:8px; }
+.introSteps { list-style:decimal; padding-left:1.5em; }
+.form input:not([type=checkbox]) { display:block; width:100%; min-height:44px; padding:8px; border:1px solid #596c60; border-radius:6px; background:white; }
+:focus-visible { z-index:1; }
 footer { border-top: 1px solid #cdd0c3; padding-block: 16px; gap: 14px; font-size: 15px; }
 .interior { min-height: 65vh; padding-block: 56px; }
 .ticket { max-width: 540px; margin: 24px 0 16px; background: #e5eee2; border-radius: 12px; padding: 24px; }

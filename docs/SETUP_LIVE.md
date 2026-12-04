@@ -36,7 +36,7 @@ Under Clients, choose **Create client → Web application**. Add the exact **Aut
 
 ## 3. Set local secrets and test the login
 
-Stop Wrangler with Ctrl+C. The following creates a new local secrets file and opens it for editing. Use a valid web client ID, allowed Workspace domains and comma-separated coordinator test emails. Keep real student accounts out of the public submission.
+Stop Wrangler with Ctrl+C. The following creates a new local secrets file and opens it for editing. Use a valid web client ID, allowed Workspace domains and comma-separated named TESTER_EMAILS. Put each coordinator in both TESTER_EMAILS and ADMIN_EMAILS. Keep real student accounts out of the public submission.
 
 ```powershell
 if (Test-Path -LiteralPath .dev.vars) { throw 'A local settings file already exists. Edit it instead.' }
@@ -67,7 +67,7 @@ Copy-Item -LiteralPath wrangler.live.jsonc -Destination wrangler.pilot.jsonc
 code wrangler.pilot.jsonc
 ```
 
-Copy the returned database UUID into database_id in the private pilot config. Set an unused Worker name, GOOGLE_CLIENT_ID, ALLOWED_EMAIL_DOMAINS and ADMIN_EMAILS. The all-zero example UUID with final digit 1 in the tracked config is for local development. Keep the private config untracked. Run:
+Copy the returned database UUID into database_id in the private pilot config. Set an unused Worker name, GOOGLE_CLIENT_ID, ALLOWED_EMAIL_DOMAINS, TESTER_EMAILS and ADMIN_EMAILS. The all-zero example UUID with final digit 1 in the tracked config is for local development. Keep the private config untracked. Run:
 
 ```powershell
 pnpm exec wrangler d1 migrations apply DB --remote --config wrangler.pilot.jsonc

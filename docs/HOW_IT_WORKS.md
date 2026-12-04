@@ -38,3 +38,23 @@ A single conditional database update assigns an open pickup. If two volunteers t
 The installable app stores the built shell, fonts, icons, styles and scripts. The service worker can open the fictional demo offline. It never writes a response received during an API request into Cache Storage. All live API responses carry private, no-store headers. Contact details are rendered from a fresh matched-detail response and are kept out of browser storage.
 
 The database LIVE_MODE switch takes effect on the next API request. If live mode is disabled, login fails or a free-tier service is busy, /app offers the static demo. A real pilot requires operator and college verification. [Setup and verification](SETUP_LIVE.md). The privacy notice is available at /privacy.
+
+## Questions a judge might ask
+
+**Where is the volunteering?** A student already walking past the main gate gives a few minutes to collect a classmate’s eligible prepaid order. The volunteer can decline or release the pickup before collection. There is no fee.
+
+**What does the demo prove?** One judge can post, switch people, accept, collect, hand over and confirm on a phone. The displayed service totals come from fictional data. Measuring demand or impact would require a separate approved pilot.
+
+**Why are there two handovers?** The first records that the volunteer has collected the order from the rider. The second records delivery to the requester. Only confirmed receipt can earn a credit, subject to the daily limits.
+
+**Who is verified?** Google verifies the hosted account and email. The pilot admits only individually invited testers. The app does not verify enrollment, age, phone ownership or the rider’s permission. Those are separate operator, college and provider decisions.
+
+**Who can see a phone number?** During an eligible active match, the two participants can see the counterpart’s number when both consent. A dispute, block or closed pickup prevents further reveal. Someone who has already seen a number may retain it.
+
+**What happens when the network drops?** After the site loads and its service worker installs, the fictional demo opens offline. Live updates need a connection. The offline page points back to the demo. The browser caches static files only and the cache test checks for contact details.
+
+**How can a student install it?** Android offers an install button when the browser provides one, with menu instructions otherwise. In Safari on iPhone, use Share, Add to Home Screen, then Add. The original parcel icon has room around it for different launcher masks.
+
+**What would you improve after the competition?** First rehearse on two phones, measure how long matching takes and ask testers where a handover becomes confusing. The student can explain their own priorities and authorship using the blank decision section in the submission sheet.
+
+[Launch and rollback checklist](LAUNCH_CHECKLIST.md) · [Submission sheet](SUBMISSION.md) · [75-second reel shot list](REEL_SCRIPT.md)

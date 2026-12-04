@@ -15,16 +15,23 @@ export async function auth(req:Request,env:Env,op:string){
   let sub:string,email:string,nonce:string
   try{
     const expected=await jwtVerify(cookie(req,nonceName),secret,{algorithms:['HS256']})
-    const {payload}=await jwtVerify(credential,keys,{algorithms:['RS256'],audience:env.GOOGLE_CLIENT_ID,issuer:['accounts.google.com','https://accounts.google.com'],requiredClaims:['exp','sub','nonce','email','hd']})
-    if (typeof payload.nonce!=='string'||payload.nonce!==expected.payload.nonce||payload.email_verified!==true||typeof payload.email!=='string'||typeof payload.hd!=='string'||!list(env.ALLOWED_EMAIL_DOMAINS).includes(payload.hd.toLowerCase())) throw Error()
+    const {payload}=await jwtVerify(credential,keys,{algorithms:['RS256'],audience:env.GOOGLE_CLIENT_ID,issuer:['accounts.google.com','https://accounts.google.com'],requiredClaims:['exp','sub','nonce','email']})
+    if (typeof payload.nonce!=='string'||payload.nonce!==expected.payload.nonce||payload.email_verified!==true||typeof payload.email!=='string') throw Error()
+    if(typeof payload.hd!=='string'||!list(env.ALLOWED_EMAIL_DOMAINS).includes(payload.hd.toLowerCase()))
+      throw new Failure(401,'Use your college Google account. Personal accounts and other colleges cannot join this pilot.')
     sub=payload.sub!;email=payload.email.toLowerCase();nonce=payload.nonce
-  }catch{throw new Failure(401,'Google sign-in could not be verified. Retry with an allowed campus account.')}
+  }catch(err){if(err instanceof Failure)throw err;throw new Failure(401,'Google sign-in could not be verified. Retry with an allowed campus account.')}
+  if(!list(env.TESTER_EMAILS ?? '').includes(email)) throw new Failure(403,'This pilot is limited to named testers. Ask the coordinator about your invitation.')
   const token=crypto.randomUUID()+crypto.randomUUID()
   const [,created]=await env.DB.batch([
     env.DB.prepare('INSERT INTO users(id,sub,email) VALUES(?,?,?) ON CONFLICT(sub) DO UPDATE SET email=excluded.email').bind(crypto.randomUUID(),sub,email),
     env.DB.prepare('INSERT OR IGNORE INTO sessions(hash,userId,nonce,expires) SELECT ?,id,?,? FROM users WHERE sub=? AND blocked=0 AND deleted=0').bind(await digest(token),nonce,Date.now()+86400000,sub),
   ])
-  if(!created.meta.changes) throw new Failure(403,'Sign-in unavailable. Start a new sign-in.')
+  if(!created.meta.changes) {
+    const blocked=await env.DB.prepare('SELECT blocked FROM users WHERE sub=?').bind(sub).first('blocked')
+    if(blocked) throw new Failure(403,'Your live account is blocked. Contact the coordinator listed in your pilot invitation.')
+    throw new Failure(403,'Sign-in unavailable. Start a new sign-in.')
+  }
   const headers=new Headers()
   headers.append('Set-Cookie',cookieValue(sessionName,token,86400))
   headers.append('Set-Cookie',cookieValue(nonceName,'',0))

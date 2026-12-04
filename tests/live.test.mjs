@@ -18,6 +18,13 @@ test('signed synthetic Google credentials require matching nonce, verified email
   for (const claims of [{email_verified:false},{hd:'other.invalid'},{nonce:'different'}])
     assert.equal((await env.login('invalid',claims)).status,401)
 })
+test('verified personal accounts and uninvited college accounts get actionable errors',async()=>{
+  const personal=await env.login('requester',{hd:undefined})
+  assert.match((await personal.json()).error,/college Google account/)
+  const uninvited=await env.login('not-in-pilot')
+  assert.equal(uninvited.status,403)
+  assert.match((await uninvited.json()).error,/named testers/)
+})
 test('two simultaneous accepts have one winner; only the matched detail reveals contact',async()=>{
   const id=await env.post(owner)
   assert.equal((await (await env.call('requests/'+id,helper)).json()).contact,null)
@@ -60,7 +67,9 @@ test('logout, coordinator block and deletion revoke existing sessions and person
   const report=reports.find(r=>r.task===id).id
   assert.equal((await env.call('admin/block',staff,{report})).status,200)
   assert.equal((await env.call('requests',blocked)).status,401)
-  assert.equal((await env.login('blocked')).status,403)
+  const denied=await env.login('blocked')
+  assert.equal(denied.status,403)
+  assert.match((await denied.json()).error,/account is blocked/)
   const gone=await env.enroll('removed')
   const user=await (await env.call('me',gone)).json()
   await env.call('delete',gone,{})

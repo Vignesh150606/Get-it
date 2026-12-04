@@ -9,7 +9,7 @@ export async function runtime(){
   const key={...await exportJWK(publicKey),kid:'fixture',alg:'RS256'}
   const compiled=await build({entryPoints:['worker/index.ts'],bundle:true,write:false,format:'esm',target:'es2022'})
   const mf=new Miniflare({modules:true,script:compiled.outputFiles[0].text,compatibilityDate:'2026-07-01',d1Databases:['DB'],
-    bindings:{NONCE_SECRET:'synthetic-tests-only-never-use-in-a-pilot',GOOGLE_CLIENT_ID:'synthetic-client',ALLOWED_EMAIL_DOMAINS:'campus.invalid',ADMIN_EMAILS:'staff@campus.invalid'},
+    bindings:{TESTER_EMAILS:['requester','volunteer','observer','staff','third','fourth','leaving','blocked','removed','fixture-owner','fixture-helper','intro-tester'].map(id=>id+'@campus.invalid').join(','),NONCE_SECRET:'synthetic-tests-only-never-use-in-a-pilot',GOOGLE_CLIENT_ID:'synthetic-client',ALLOWED_EMAIL_DOMAINS:'campus.invalid',ADMIN_EMAILS:'staff@campus.invalid'},
     outboundService:async(req)=>req.url==='https://www.googleapis.com/oauth2/v3/certs'?Response.json({keys:[key]}):new Response(null,{status:404})})
   const db=await mf.getD1Database('DB')
   const migration=await readFile('migrations/0001_campus.sql','utf8')

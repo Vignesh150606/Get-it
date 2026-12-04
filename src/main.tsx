@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import '@fontsource/barlow/latin-400.css'
 import '@fontsource/barlow/latin-600.css'
 import '@fontsource/barlow/latin-700.css'
@@ -10,6 +10,7 @@ import { GateIllustration } from './GateIllustration'
 import './style.css'
 import { DemoApp } from './demo/Demo'
 import { Live } from './live/Live'
+import { Terms, Safety } from './Policies'
 import { Privacy } from './live/Privacy'
 import { Install } from './Install'
 import { seed } from './demo/model'
@@ -57,13 +58,16 @@ function Message({ missing = false }: {missing?: boolean}) {
 
 function App() {
   const { pathname } = useLocation()
+  const previousPath = useRef(pathname)
   useEffect(() => {
-    document.title = brand.name + ' · ' + (pathname === '/' ? 'Campus volunteers' : pathname.startsWith('/demo') ? 'Campus demo' : pathname === '/app' ? 'Campus live mode' : pathname === '/privacy' ? 'Privacy' : 'Page not found')
+    if (previousPath.current !== pathname) document.getElementById('main')?.focus({preventScroll:true})
+    previousPath.current = pathname
+    document.title = brand.name + ' · ' + (pathname === '/' ? 'Campus volunteers' : pathname.startsWith('/demo') ? 'Campus demo' : pathname === '/app' ? 'Campus live mode' : pathname === '/privacy' ? 'Privacy' : pathname === '/safety' ? 'Safety' : pathname === '/terms' ? 'Terms' : 'Page not found')
     window.scrollTo(0, 0)
   }, [pathname])
   return <><a className="skip" href="#main">Skip to content</a><header><div className="wrap bar"><Link to="/" className="wordmark"><Mark/>{brand.name}</Link><nav aria-label="Main navigation"><Link to="/demo">Pickup demo</Link></nav></div></header>
-    <main id="main" tabIndex={-1}><Routes><Route path="/" element={<Landing/>}/><Route path="/demo/*" element={<DemoApp/>}/><Route path="/app" element={<Live/>}/><Route path="/privacy" element={<Privacy/>}/><Route path="*" element={<Message missing/>}/></Routes></main>
-    <footer className="wrap"><Link className="wordmark" to="/"><Mark/>{brand.name}</Link><Install/><span>Student volunteer project</span></footer></>
+    <main id="main" tabIndex={-1}><Routes><Route path="/" element={<Landing/>}/><Route path="/demo/*" element={<DemoApp/>}/><Route path="/app" element={<Live/>}/><Route path="/terms" element={<Terms/>}/><Route path="/safety" element={<Safety/>}/><Route path="/privacy" element={<Privacy/>}/><Route path="*" element={<Message missing/>}/></Routes></main>
+    <Install/><footer className="wrap"><Link className="wordmark" to="/"><Mark/>{brand.name}</Link><nav aria-label="Project information"><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><Link to="/safety">Safety</Link></nav><span>Student volunteer project</span></footer></>
 }
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register('/sw.js').catch(()=>{})

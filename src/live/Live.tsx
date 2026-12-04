@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { api,liveAdapter } from './api'
 import type { Card,RequestFields,Scope } from '../domain/adapter'
@@ -26,15 +26,30 @@ async function googleLibrary(){
   return window.google as Gis
 }
 
+function Verification(){
+  return <article className="panel"><h2>How we verify you</h2><p>Google confirms that you control an approved college account. The pilot also checks your invitation. We do not verify enrollment, age or phone ownership. Your coordinator handles eligibility before inviting you.</p></article>
+}
+
 export function Live(){
   const [me,setMe]=useState<Me|null>(null),[rows,setRows]=useState<Card[]>([]),[scope,setScope]=useState<Scope>('open')
   const [item,setItem]=useState<Detail|null>(null),[cases,setCases]=useState<Case[]>([])
   const [view,show]=useState('board'),[error,setError]=useState(''),[busy,setBusy]=useState(true)
   const [googleReady,setGoogleReady]=useState(false),[confirmDelete,setConfirmDelete]=useState(false)
+  const screen=useRef<HTMLElement>(null)
+  const screenKey=(me?.id ?? 'guest')+'-'+view+'-'+scope
+  const lastScreen=useRef(screenKey)
+  useEffect(()=>{
+    if(lastScreen.current!==screenKey){
+      const heading=screen.current?.querySelector('h1')
+      heading?.setAttribute('tabindex','-1')
+      heading?.focus()
+      lastScreen.current=screenKey
+    }
+  },[screenKey])
   async function load(which:Scope='open'){
     const user=await api<Me|null>('me')
     setMe(user);setItem(null);setCases([]);setRows(user?.profile?await liveAdapter.list(which):[])
-    setScope(which);show(user && !user.profile?'profile':'board')
+    setScope(which);show(user && !user.profile?'intro':'board')
   }
   async function run(fn:()=>Promise<void>){
     setBusy(true);setError('')
@@ -78,19 +93,20 @@ export function Live(){
   }
   const command=(label:string,fn:()=>Promise<void>)=><button className="secondary" disabled={busy} onClick={()=>void run(fn)}>{label}</button>
   const returnDemo=<Link className="back" to="/demo">Explore the fictional demo</Link>
-  return <section className="desk wrap"><p className="theme">Campus live mode</p>
+  return <section className="desk wrap" ref={screen}><p className="theme">Campus live mode</p>
     {error && <aside role="alert" className="notice"><p>{error}</p>{returnDemo} {command('Retry',()=>load())}</aside>}
-    {!me?<><h1>Campus sign-in</h1><p>Use your approved college Google account to join a pickup.</p>
+    {!me?<><h1>Campus sign-in</h1><p>Use the college Google account named in your pilot invitation.</p><Verification/>
       <div className="panel"><button className="button" disabled={busy} onClick={()=>void run(startGoogle)}>{googleReady?'Restart Google sign-in':'Continue with Google'}</button><div id="google-button"/><p>{returnDemo}</p></div></>:
     <><div className="demoBar"><b>{me.name || 'Campus account'}</b>{command('Sign out',async()=>{await api('logout',{});setMe(null);setItem(null);setRows([]);setCases([]);setGoogleReady(false)})}</div>
     {me.profile && <nav className="demoNav" aria-label="Live screens">{(['open','mine','fetches'] as const).map((s,i)=><button key={s} className="back" disabled={busy} onClick={()=>void run(()=>load(s))}>{['Board','My requests','My fetches'][i]}</button>)}<button className="back" onClick={()=>{setItem(null);show('profile')}}>Profile</button>
     {me.coordinator&&command('Coordinator',async()=>{setItem(null);setCases(await api<Case[]>('admin/reports'));show('admin')})}</nav>}
-    {view==='profile' && <><h1>Profile and consent</h1><form className="panel form" onSubmit={profile}><label>Display name<input required name="name" defaultValue={me.name} maxLength={60}/></label><label>Mobile number<input required type="tel" name="phone" pattern="[6-9][0-9]{9}" autoComplete="off"/></label><label>Digital ID (optional)<input name="digitalId" maxLength={32}/></label><label className="check"><input type="checkbox" name="consent" required/>I consent to using my details for campus pickups.</label><label className="check"><input type="checkbox" name="share" defaultChecked={me.shareContact}/>Share my number with my active match</label><Link to="/privacy">Read the privacy notice</Link><button className="button" disabled={busy}>Save profile</button></form>
+    {view==='intro' && <><h1>Your first pickup</h1><article className="panel"><h2>How it works</h2><ol className="introSteps"><li>Post a prepaid order or volunteer for one already on the board.</li><li>The volunteer collects it from the rider at the main gate.</li><li>Meet in public. The requester confirms receipt and the volunteer earns credit.</li></ol></article><Verification/><button className="button" onClick={()=>show('profile')}>Continue to profile and consent</button></>}
+    {view==='profile' && <><h1>Profile and consent</h1><form className="panel form" onSubmit={profile}><label>Display name<input required name="name" defaultValue={me.name} maxLength={60}/></label><label>Mobile number (10 digits)<input required type="tel" name="phone" pattern="[6-9][0-9]{9}" autoComplete="off"/></label><label>Digital ID (optional)<input name="digitalId" maxLength={32}/></label><label className="check"><input type="checkbox" name="consent" required/>I consent to using my details for campus pickups.</label><label className="check"><input type="checkbox" name="share" defaultChecked={me.shareContact}/>Share my number with my active match</label><p>Before saving, read the <Link to="/privacy">privacy notice</Link> and <Link to="/terms">pilot terms</Link>.</p><button className="button" disabled={busy}>Save profile</button></form>
     <button className="back" onClick={()=>setConfirmDelete(v=>!v)}>Delete account</button>{confirmDelete&&command('Confirm permanent deletion',async()=>{await api('delete',{});setConfirmDelete(false);await load()})}</>}
     {view==='board' && me.profile && <><div className="titleRow"><h1>{scope==='open'?'Live pickup board':scope==='mine'?'My requests':'My fetches'}</h1><button className="button" onClick={()=>show('create')}>Post a pickup</button></div>{command('Refresh',()=>load(scope))}
-    <div className="cards">{rows.map(t=><button className="pickup" style={{textAlign:'left'}} key={t.id} onClick={()=>void run(()=>open(t.id))}><span className="chip">{names[t.status]}</span><h2>{t.item}</h2><p>Main gate → {t.point}</p><small>{time(t.startsAt)} IST</small></button>)}</div>{!rows.length&&!error&&<p>No pickups in this view.</p>}</>}
+    <div className="cards">{rows.map(t=><button className="pickup" style={{textAlign:'left'}} key={t.id} onClick={()=>void run(()=>open(t.id))}><span className="chip"><span className="sr-only">Pickup status: </span>{names[t.status]}</span><h2>{t.item}</h2><p>Main gate → {t.point}</p><small>{time(t.startsAt)} IST</small></button>)}</div>{!rows.length&&!error&&<p>No pickups in this view.</p>}</>}
     {view==='create'&&<><h1>Post a pickup</h1><form className="panel form" onSubmit={post}><label>Item<select name="item">{['Sealed meal','Snack box','Small parcel'].map(s=><option key={s}>{s}</option>)}</select></label><label>Public meeting point<select name="point">{points.map(s=><option key={s}>{s}</option>)}</select></label><p>Arrival within the next 15 minutes.</p><label className="check"><input type="checkbox" name="priority"/>I’m unable to go myself</label><label className="check"><input type="checkbox" required/>Prepaid, permitted for delegated pickup, no ID or signature required.</label><button className="button" disabled={busy}>Post request</button></form></>}
-    {view==='detail'&&item&&<><h1>{item.item}</h1><div className="panel"><b>{names[item.status]}</b><p>Main gate → {item.point} · {time(item.endsAt)} IST</p></div>
+    {view==='detail'&&item&&<><h1>{item.item}</h1><div className="panel"><b role="status"><span className="sr-only">Pickup status: </span>{names[item.status]}</b><p>Main gate → {item.point} · {time(item.endsAt)} IST</p></div>
     {((item.status==='open'&&!item.owner)||item.contact)&&<SafetyCard/>}
     {item.contact&&<aside className="panel"><b>{item.contact.name}</b><p>{item.contact.phone}</p><a className="back" href={'tel:+91'+item.contact.phone}>Call match</a></aside>}
     <div className="row">{([

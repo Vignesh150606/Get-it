@@ -8,7 +8,7 @@
 .demoBar,.titleRow,.guide>div,.history li { justify-content:space-between; }
 .demoBar { padding: 10px 16px; border-radius: 10px; background:#e2ecde; color:#304938; }
 .demoBar label { display:flex; gap:10px; align-items:center; font-size:16px; }
-.desk select { display:block; border:1px solid #809080; border-radius:6px; background:var(--paper); padding:8px; min-height:44px; max-width:100%; color:var(--ink); }
+.desk select { display:block; border:1px solid #647568; border-radius:6px; background:var(--paper); padding:8px; min-height:44px; max-width:100%; color:var(--ink); }
 .demoNav { display:flex; gap:0 16px; margin:8px 0 20px; border-bottom:1px solid #bdc6b9; }
 .demoNav a,.back { display:inline-flex; align-items:center; min-height:44px; color:var(--crimson); font-size:16px; font-weight:600; text-decoration:underline; text-underline-offset:4px; }
 .demoNav a { text-decoration:none; }
@@ -38,7 +38,7 @@
 .form select,.contact select { margin-top:5px; }
 .check { display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; }
 .check input { width:18px; height:18px; accent-color:var(--crimson); flex-shrink:0; }
-.secondary,.contact button { display:inline-flex; align-items:center; justify-content:center; border:1px solid #809080; border-radius:7px; min-height:44px; padding:7px 13px; background:var(--paper); font-weight:600; }
+.secondary,.contact button { display:inline-flex; align-items:center; justify-content:center; border:1px solid #647568; border-radius:7px; min-height:44px; padding:7px 13px; background:var(--paper); font-weight:600; }
 .contact { background:#e4eddf; }.contact label { display:block; margin-top:10px; }
 .contact button:disabled { color:#576257; border-color:#a5afa2; }
 .history { list-style:none; padding-left:0; }

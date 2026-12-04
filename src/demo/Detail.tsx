@@ -29,7 +29,7 @@ export function Detail({d,t,save,now}:{d:Demo,t:Pickup,save:(next:Demo)=>void,no
   }
   return <>
     <Link className="back" to="/demo">← Pickup board</Link>
-    <div className="titleRow"><h1>{t.item}</h1><span className="chip">{names[state]}</span></div>
+    <div className="titleRow"><h1>{t.item}</h1><span role="status" className="chip"><span className="sr-only">Pickup status: </span>{names[state]}</span></div>
     <article className="panel routePanel"><div className="routeStop"><small>Collect from rider</small><strong>Main gate</strong></div><div className="routeStop"><small>Meet requester</small><strong>{t.point}</strong></div><p>{date(t.startsAt)} · {time(t.startsAt)} – {time(t.endsAt)} IST</p></article>
     {state==='open' && !owner && <><SafetyCard/>{action("I'll get it",'accept',true)}</>}
     {state==='open' && owner && <p className="notice">Waiting for a volunteer. Try switching to Kavin to accept this pickup.</p>}
@@ -46,7 +46,7 @@ export function Detail({d,t,save,now}:{d:Demo,t:Pickup,save:(next:Demo)=>void,no
       {t.volunteer && recognition(d,t.volunteer).map(b=><span className="award" key={b.n}>✦ {b.label}</span>)}
       {owner && !t.thanks && <label>Send a thank-you<select value="" onChange={e=>save({...d,tasks:d.tasks.map(row=>row.id===t.id?{...row,thanks:e.target.value}:row)})}><option value="">Choose a message</option>{phrases.map(p=><option key={p}>{p}</option>)}</select></label>}
       {t.thanks && <p>“{t.thanks}”</p>}</article>}
-    <section className="panel"><h2>Pickup timeline</h2><ol className="history">{t.events.map((e,i)=><li key={i}><b>{e.label}</b><span>{time(e.at)} IST</span></li>)}{state!==t.status && <li>{names[state]}</li>}</ol></section>
+    <section className="panel"><h2>Pickup timeline</h2><ol className="history" aria-label="Pickup timeline, oldest event first">{t.events.map((e,i)=><li key={i}><b>{e.label}</b><span>{time(e.at)} IST</span></li>)}{state!==t.status && <li>{names[state]}</li>}</ol></section>
     {(owner || helper) && t.volunteer && <section>{d.reports.some(r=>r.task===t.id&&!r.closed)?<p className="notice">Report sent to the coordinator.</p>:reporting?<div className="panel"><h2>Report a problem</h2><label>Reason<select value={reason} onChange={e=>setReason(e.target.value)}>{['Missed handover','Unwanted contact','Unsafe pickup'].map(s=><option key={s}>{s}</option>)}</select></label><button className="button" onClick={report}>Send report</button></div>:<button className="secondary" onClick={()=>setReporting(true)}>Report a problem</button>}</section>}
     {error && <p role="alert">{error}</p>}
   </>

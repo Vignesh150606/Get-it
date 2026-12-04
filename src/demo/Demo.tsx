@@ -9,7 +9,7 @@ import './demo.css'
 
 function Cards({rows}:{rows:Card[]}) {
   return <div className="cards">{rows.length?rows.map(t=><Link key={t.id} className="pickup" to={'/demo/pickup/'+t.id}>
-    <span className="cardMeta"><span className="chip">{names[t.status]}</span>{t.priority && <span>Priority</span>}</span>
+    <span className="cardMeta"><span className="chip"><span className="sr-only">Pickup status: </span>{names[t.status]}</span>{t.priority && <span>Priority</span>}</span>
     <h2>{t.item}</h2><p>Main gate <span aria-hidden="true">→</span> {t.point}</p><small>{date(t.startsAt)} · {time(t.startsAt)} IST</small>
   </Link>):<p className="notice">No pickups here yet. <Link to="/demo">Browse the board</Link> or <Link to="/demo/create">post a pickup</Link>.</p>}</div>
 }

@@ -1,4 +1,4 @@
-# Phase 2 mobile walkthrough
+# Mobile walkthrough · final build
 
 Production build in a private Playwright Chrome context, 375 × 812 CSS pixels. Full-page captures include content below the fold. Switch person is the selector above the navigation on every screen.
 
