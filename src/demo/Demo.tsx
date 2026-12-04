@@ -1,11 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { canPost, monthlyLeaderboard, points, requestInput } from '../domain/rules'
+import { canPost, mainGate, monthlyLeaderboard, points, requestInput } from '../domain/rules'
 import { blockPerson, changeTask, loadDemo, recognition, seed, storageKey, type Demo } from './model'
 import { demoAdapter } from './adapter'
 import type { Card } from '../domain/adapter'
 import { Detail, SafetyCard } from './Detail'
-import { Empty, Icon, PickupSummary, initial, type IconName } from '../ui'
+import { Empty, Icon, PickupSummary, initial, type IconName, PlaceSelect } from '../ui'
 import '../app.css'
 
 function Cards({rows}:{rows:Card[]}) {
@@ -21,14 +21,15 @@ function Create({d,save}:{d:Demo,save:(next:Demo)=>void}){
     const form=new FormData(e.currentTarget), now=Date.now()
     if (!canPost(d.tasks,d.who,now)){setError('You already have three open requests.');return}
     const startsAt=now+Number(form.get('window'))*60_000
-    const parsed=requestInput.safeParse({item:form.get('item'),point:form.get('point'),startsAt,endsAt:startsAt+15*60_000,priority:form.has('priority'),prepaidAndEligible:form.has('eligible')})
+    const parsed=requestInput.safeParse({item:form.get('item'),source:form.get('source'),point:form.get('point'),startsAt,endsAt:startsAt+15*60_000,priority:form.has('priority'),prepaidAndEligible:form.has('eligible')})
     if(!parsed.success){setError('Check the pickup details and eligibility.');return}
     const id=demoAdapter(d,save,now).create(parsed.data)
     go('/demo/pickup/'+id)
   }
-  return <><h1>Post a pickup</h1><p>Tell a volunteer what to collect from the main gate.</p><form className="panel form" onSubmit={submit}>
+  return <><h1>Post a pickup</h1><p>Tell a volunteer what to collect and where to meet.</p><form className="panel form" onSubmit={submit}>
     <label>Item<select name="item">{['Sealed meal','Snack box','Small parcel'].map(x=><option key={x}>{x}</option>)}</select></label>
-    <label>Public meeting point<select name="point">{points.map(x=><option key={x}>{x}</option>)}</select></label>
+    <PlaceSelect label="Collect from" name="source" initial={mainGate}/>
+    <PlaceSelect label="Public meeting point" name="point" initial="Central Library"/>
     <label>Rider arrival<select name="window"><option value="0">Within 15 minutes</option><option value="15">In 15–30 minutes</option><option value="30">In 30–45 minutes</option></select></label>
     <label className="check"><input type="checkbox" name="priority"/>I’m unable to go myself</label>
     <label className="check"><input type="checkbox" name="eligible" required/>This order is prepaid, permits pickup by another student and needs no signature or ID.</label>
@@ -78,7 +79,7 @@ export function DemoApp(){
       <nav className="menu" aria-label="Demo help"><Link to="/demo/safety">Pickup safety<Icon name="next" size={18}/></Link><Link to="/app">Sign in to the live app<Icon name="next" size={18}/></Link></nav></>}
     {page==='leaders' && <><h1>Monthly leaderboard</h1><p>Sample service credits for {new Intl.DateTimeFormat('en-IN',{month:'long',year:'numeric',timeZone:'Asia/Kolkata'}).format(now)}. Only opted-in volunteers appear.</p>
       <ol className="panel history">{monthlyLeaderboard(d.ledger,d.people.filter(p=>p.leaderboard&&!p.blocked).map(p=>p.id),now).map(([id,n])=><li key={id}><b>{id}</b><span>{n} {n===1?'credit':'credits'}</span></li>)}</ol><Link className="back" to="/demo/profile">Manage leaderboard preference</Link></>}
-    {page==='safety' && <><h1>Safe pickups</h1><SafetyCard/><article className="panel"><h2>Meet in public</h2><p>Collect from the rider at the main gate. Hand over at the agreed public spot. Leave if you feel unsafe and contact campus support or a trusted adult.</p><h3>If plans change</h3><p>Release before pickup. After collection, use Report a problem in the pickup timeline so a coordinator can help. A dispute hides both contact numbers.</p></article></>}
+    {page==='safety' && <><h1>Safe pickups</h1><SafetyCard/><article className="panel"><h2>Meet in public</h2><p>Collect from the rider at the pickup point. Hand over at the agreed public spot. Leave if you feel unsafe and contact campus support or a trusted adult.</p><h3>If plans change</h3><p>Release before pickup. After collection, use Report a problem in the pickup timeline so a coordinator can help. A dispute hides both contact numbers.</p></article></>}
     {page==='reports' && (person.id==='Meera'?<><h1>Coordinator reports</h1>{d.reports.map(r=><article className="panel" key={r.id}><h2>{r.reason}</h2><p>{r.target} · {r.closed?'Resolved':'Open case'}</p><Link className="back" to={'/demo/pickup/'+r.task}>View pickup</Link>
       {!r.closed && <div className="row"><button className="secondary" disabled={d.people.find(p=>p.id===r.target)?.blocked} onClick={()=>save(blockPerson(d,r.target,Date.now()))}>Block {r.target}</button>
       {['Close without credit','Resolve as received'].map((label,i)=><button key={label} className="secondary" onClick={()=>{

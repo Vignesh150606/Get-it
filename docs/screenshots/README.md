@@ -49,3 +49,15 @@ Production build in a private Playwright Chrome context, 375 × 812 CSS pixels. 
 ## Reset confirmation
 
 ![Reset confirmation](reset.png)
+
+## Live screens with sample data
+
+Captured from a local copy of the Worker with made-up accounts.
+
+![Campus sign-in](live-sign-in.png)
+
+![Live board](live-board.png)
+
+![Matched pickup](live-detail.png)
+
+![Saved profile](live-profile.png)

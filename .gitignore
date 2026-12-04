@@ -10,3 +10,12 @@ test-results/
 wrangler.pilot.jsonc
 .dev.vars.*
 !.dev.vars.example
+
+# Local assistant tooling
+.agents/
+.codex/
+skills-lock.json
+
+# Database exports hold real account details
+*.sql.bak
+backups/

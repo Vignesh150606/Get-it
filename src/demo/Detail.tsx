@@ -31,14 +31,14 @@ export function Detail({d,t,save,now}:{d:Demo,t:Pickup,save:(next:Demo)=>void,no
   return <>
     <Link className="back" to="/demo"><Icon name="back" size={18}/>Pickup board</Link>
     <div className="detailHead"><ItemBadge item={t.item}/><h1>{t.item}</h1><StatusChip status={state} live/></div>
-    <article className="panel journey"><Route point={t.point}/><small>{when(t)}</small><Track status={state}/></article>
+    <article className="panel journey"><Route from={t.source} point={t.point}/><small>{when(t)}</small><Track status={state}/></article>
     {state==='open' && !owner && <><SafetyCard/><div className="actions"><span className="wide">{action("I'll get it",'accept',true)}</span></div></>}
     {state==='open' && owner && <p className="notice">Waiting for a volunteer. Try switching to Kavin to accept this pickup.</p>}
     {contact && <><article className="panel contact"><h2>Matched contact</h2><div className="identity bare"><span className="avatar" aria-hidden="true">{initial(contact.name)}</span><span><strong>{contact.name}</strong><small>{contact.phone}, fictional number</small></span></div><div className="row"><button disabled>Call</button><button disabled>WhatsApp</button></div><small>Contact buttons are disabled in the demo.</small></article><SafetyCard/></>}
     <div className="actions">
-      {state==='accepted' && helper && <>{action('Collected at gate','collect',true)}{action('Release pickup','release')}{action('Couldn’t collect','failedPickup')}</>}
+      {state==='accepted' && helper && <>{action('Mark collected','collect',true)}{action('Release pickup','release')}{action('Couldn’t collect','failedPickup')}</>}
       {state==='collected' && helper && action('Handed over','handover',true)}
-      {state==='handed_over' && owner && action('Confirm received','confirm',true)}
+      {owner && (state==='handed_over' || (state==='unconfirmed' && t.status==='handed_over')) && action('Confirm received','confirm',true)}
       {['open','accepted'].includes(state) && owner && action('Cancel pickup','cancel')}
     </div>
     {state==='handed_over' && helper && <p className="notice">Switch to {t.requester} to confirm receipt.</p>}

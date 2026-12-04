@@ -15,10 +15,11 @@ pnpm build
 pnpm e2e
 pnpm exec wrangler login
 pnpm exec wrangler whoami
+pnpm exec wrangler d1 migrations apply DB --remote --config wrangler.prod.jsonc
 pnpm exec wrangler deploy --config wrangler.prod.jsonc
 ```
 
-- [ ] Use Workers Free and the included workers.dev address. This updates the combined live and demo site. Deploying `wrangler.jsonc` under the same Worker name would remove the live API. Copy the exact public URL into the submission sheet. If prompted for payment details, return to the Free setup. [Deployment guide](DEPLOY.md)
+- [ ] Use Workers Free and the included workers.dev address. This updates the combined live and demo site. `wrangler.jsonc` publishes a separate static preview under its own name and does not touch the live app. Copy the exact public URL into the submission sheet. If prompted for payment details, return to the Free setup. [Deployment guide](DEPLOY.md)
 - [ ] Open the URL in a private phone window. Finish the fictional pickup and check that /app shows either campus sign-in or "Live mode is switched off" with a way back to the demo. Install testing uses a regular browser tab where the OS allows installation.
 - [ ] On Android, test the install card and browser menu fallback. On iPhone, use Safari → Share → Add to Home Screen. Open the installed app, load the demo once, then test it in airplane mode. Visiting the pilot while offline should offer the fictional demo. Check focus order with TalkBack or VoiceOver, including the pickup timeline and status changes. [Apple installation instructions](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios)
 

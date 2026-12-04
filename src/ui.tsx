@@ -1,6 +1,6 @@
 // Shared pieces for the live app and the demo. Icons are drawn here so the project needs no icon library.
 import type { Card } from './domain/adapter'
-import type { Status } from './domain/rules'
+import { mainGate, placeGroups, type Status } from './domain/rules'
 import { date, names, time } from './demo/model'
 
 const paths = {
@@ -37,16 +37,21 @@ export function StatusChip({ status, live = false }: { status: Status, live?: bo
   return <span className={'chip s-' + status} role={live ? 'status' : undefined}><span className="sr-only">Pickup status: </span>{names[status]}</span>
 }
 
-export function Route({ point }: { point: string }) {
-  return <span className="route"><span className="from">Main gate</span><span className="path" aria-hidden="true" /><span className="sr-only"> to </span><span className="to">{point}</span></span>
+export function Route({ from = mainGate, point }: { from?: string, point: string }) {
+  return <span className="route"><span className="from">{from}</span><span className="path" aria-hidden="true" /><span className="sr-only"> to </span><span className="to">{point}</span></span>
 }
 
 export const when = (t: { startsAt: number, endsAt: number }) => date(t.startsAt) + ', ' + time(t.startsAt) + ' to ' + time(t.endsAt)
 
+export function PlaceSelect({ label, name, initial }: { label: string, name: string, initial: string }) {
+  return <label>{label}<select name={name} defaultValue={initial}>{placeGroups.map(([group, places]) =>
+    <optgroup key={group} label={group}>{places.map(place => <option key={place}>{place}</option>)}</optgroup>)}</select></label>
+}
+
 export function PickupSummary({ t }: { t: Card }) {
   return <>
     <span className="cardTop"><ItemBadge item={t.item} /><span className="cardTitle"><h2>{t.item}</h2><small>{when(t)}</small></span><StatusChip status={t.status} /></span>
-    <Route point={t.point} />
+    <Route from={t.source} point={t.point} />
     {t.priority && <span className="priority">Can’t go to the gate themselves</span>}
   </>
 }

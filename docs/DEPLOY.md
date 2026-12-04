@@ -1,9 +1,10 @@
 ## Current public site
 
-[Live app](https://get-it-campus-demo.get-it-campus.workers.dev/app) and [fictional demo](https://get-it-campus-demo.get-it-campus.workers.dev/demo) share one hostname. Use the checked-in wrangler.prod.jsonc to update this combined site. Its keep_vars setting preserves dashboard-managed pilot settings. The static-only commands below are for a separate fallback deployment; choose a different Worker name before using them. For the combined site, run:
+[Live app](https://get-it-campus-demo.get-it-campus.workers.dev/app) and [fictional demo](https://get-it-campus-demo.get-it-campus.workers.dev/demo) share one hostname. Use the checked-in wrangler.prod.jsonc to update this combined site. Its keep_vars setting preserves dashboard-managed pilot settings. The static-only commands below publish a separate fallback preview under its own Worker name, get-it-static-preview. For the combined site, run:
 
 ~~~powershell
 pnpm build
+pnpm exec wrangler d1 migrations apply DB --remote --config wrangler.prod.jsonc
 pnpm exec wrangler deploy --config wrangler.prod.jsonc
 ~~~
 
@@ -34,7 +35,7 @@ Open the address printed by Vite in a private window, then /demo. The page, scri
 
 ## One-time account and CLI login
 
-Create or sign in to a Free account in the Cloudflare dashboard and verify the account email. In Workers & Pages, select Workers Free and register your free workers.dev subdomain if prompted. Skip paid upgrades and custom domain registration. If a screen requires a card, stop there and verify that Workers Free was selected. Select an unused Worker name in wrangler.jsonc if get-it-campus-demo already belongs to a different project in your account.
+Create or sign in to a Free account in the Cloudflare dashboard and verify the account email. In Workers & Pages, select Workers Free and register your free workers.dev subdomain if prompted. Skip paid upgrades and custom domain registration. If a screen requires a card, stop there and verify that Workers Free was selected. Select an unused Worker name in wrangler.jsonc if get-it-static-preview already belongs to a different project in your account.
 
 ```powershell
 pnpm dlx wrangler@4 login

@@ -1,9 +1,21 @@
 import { z } from 'zod'
 
-export const points = ['Library entrance', 'Canteen courtyard', 'Student centre'] as const
+// Places on campus, used both for where an order is collected and where the two students meet.
+const gates = ['Main Gate / Entrance', 'Visitor Parking', 'Boys Hostel - Gate'] as const
+const blocks = ['Admin Block (Main Building)', 'Biomedical & Chemical Block', 'CDC - Career Development Cell', 'Central Library',
+  'Civil Block', 'CSE Block', 'ECE Block', 'EEE Block', 'IT Block', 'Mechanical Block'] as const
+const food = ['Ashwin\'s Food Court', 'Main Canteen', 'Metro Cafe', 'PR Food Court', 'Rishabh\'s Food Court', 'Snow Cube'] as const
+const residence = ['Boys Hostel - Office', 'Ladies Hostel', 'Medical Center'] as const
+const venues = ['Clock Tower', 'Main Auditorium', 'Mini Auditorium', 'Open Air Theatre', 'Sports Complex', 'SSN Cricket Ground',
+  'SSN Football Ground', 'SSN Fountain'] as const
+export const placeGroups = [['Gates and parking', gates], ['Blocks and offices', blocks], ['Food', food],
+  ['Hostels and medical', residence], ['Venues and landmarks', venues]] as const
+export const points = [...gates, ...blocks, ...food, ...residence, ...venues] as const
+export const mainGate = gates[0]
 export const requestInput = z.strictObject({
   item: z.enum(['Sealed meal', 'Snack box', 'Small parcel']),
   point: z.enum(points),
+  source: z.enum(points).default(mainGate),
   startsAt: z.number().int().nonnegative(),
   endsAt: z.number().int().positive(),
   priority: z.boolean().default(false),
@@ -33,6 +45,12 @@ export type Action = 'accept' | 'release' | 'collect' | 'handover' | 'confirm'
 export type Actor = { id: string, blocked?: boolean, coordinator?: boolean }
 
 const hour = 3_600_000
+// How long a volunteer has after the pickup window to mark an accepted order as collected.
+export const pickupGrace = hour
+// How long numbers stay visible, and how long silence lasts before a handover counts as unconfirmed.
+export const silence = 12 * hour
+// A requester who confirms late can still give the volunteer their credit.
+export const lateConfirm = 7 * 24 * hour
 
 export function expiresAt(task: Task) {
   return task.endsAt + (task.item === 'Small parcel' ? 6 * hour : 0.75 * hour)
@@ -40,8 +58,10 @@ export function expiresAt(task: Task) {
 
 export function statusAt(task: Task, now: number): Status {
   if (task.status === 'open' && now >= expiresAt(task)) return 'expired'
+  // An order nobody collected lapses, so the requester and the volunteer are not left stuck.
+  if (task.status === 'accepted' && now >= expiresAt(task) + pickupGrace) return 'expired'
   if (task.status === 'handed_over' && task.handedOverAt !== undefined &&
-      now >= task.handedOverAt + 12 * hour) return 'unconfirmed'
+      now >= task.handedOverAt + silence) return 'unconfirmed'
   return task.status
 }
 
@@ -54,16 +74,15 @@ export function transition(task: Task, action: Action, actor: Actor, now: number
     case 'accept':
       if (state === 'open' && !owner) return { ...task, status: 'accepted', volunteer: actor.id }
       break
+    // A volunteer who cannot collect hands the order back. Only the requester can cancel it.
     case 'release':
+    case 'failedPickup':
       if (state === 'accepted' && helper) return {
         ...task, volunteer: null, status: now >= expiresAt(task) ? 'expired' : 'open',
       }
       break
     case 'cancel':
       if (owner && (state === 'open' || state === 'accepted')) return { ...task, status: 'cancelled' }
-      break
-    case 'failedPickup':
-      if (helper && state === 'accepted') return { ...task, status: 'cancelled' }
       break
     case 'collect':
       if (helper && state === 'accepted') return { ...task, status: 'collected' }
@@ -72,7 +91,8 @@ export function transition(task: Task, action: Action, actor: Actor, now: number
       if (helper && state === 'collected') return { ...task, status: 'handed_over', handedOverAt: now }
       break
     case 'confirm':
-      if (owner && state === 'handed_over') return { ...task, status: 'completed' }
+      if (owner && (state === 'handed_over' || (state === 'unconfirmed' && now < task.handedOverAt! + lateConfirm)))
+        return { ...task, status: 'completed' }
       break
     case 'dispute':
       if ((owner || helper) && ['accepted','collected','handed_over','unconfirmed'].includes(state))
@@ -88,14 +108,21 @@ export function transition(task: Task, action: Action, actor: Actor, now: number
 }
 
 export function boardCard(task: Task) {
-  const { id, item, point, startsAt, endsAt, priority } = task
-  return { id, item, point, startsAt, endsAt, priority }
+  const { id, item, source, point, startsAt, endsAt, priority } = task
+  return { id, item, source, point, startsAt, endsAt, priority }
 }
 
 export type Contact = { id: string, name: string, phone: string, blocked: boolean, shareContact: boolean }
 
+// Whether the matched pair may still see each other's number. A collected order stays open for a report,
+// but the number is hidden once the window is long past.
+export function contactOpen(task: Task, now: number) {
+  const state = statusAt(task, now)
+  return ['accepted','handed_over'].includes(state) || (state === 'collected' && now < expiresAt(task) + silence)
+}
+
 export function matchedContact(task: Task, viewer: string, people: Contact[], now: number) {
-  if (!['accepted','collected','handed_over'].includes(statusAt(task, now))) return null
+  if (!contactOpen(task, now)) return null
   const parties = [task.requester, task.volunteer]
   if (!parties.includes(viewer)) return null
   const participants = parties.map(id => people.find(person => person.id === id))
@@ -142,5 +169,5 @@ export function canPost(tasks: Task[], student: string, now: number) {
 
 export function canFetch(tasks: Task[], student: string, now: number) {
   return tasks.filter(task => task.volunteer === student &&
-    ['accepted','collected','handed_over'].includes(statusAt(task, now))).length < 2
+    ['accepted','collected'].includes(statusAt(task, now))).length < 2
 }

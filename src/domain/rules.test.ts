@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { badges, boardCard, canFetch, canPost, earnedCredit, expiresAt, matchedContact,
-  monthlyLeaderboard, profileInput, requestInput, statusAt, transition, type Task } from './rules'
+  monthlyLeaderboard, mainGate, pickupGrace, points, profileInput, requestInput, silence, statusAt, transition, type Task } from './rules'
 
 const now = Date.UTC(2026, 11, 4, 8)
-const input = { item: 'Sealed meal', point: 'Library entrance', startsAt: now,
+const input = { item: 'Sealed meal', source: 'Main Gate / Entrance', point: 'Central Library', startsAt: now,
   endsAt: now + 900_000, priority: true, prepaidAndEligible: true } as const
 const task: Task = { ...input, id: 'lunch', requester: 'a', volunteer: null, status: 'open' }
 const requester = { id: 'a' }
@@ -26,7 +26,7 @@ describe('request lifecycle', () => {
   })
   it('releases before pickup and handles failed collections', () => {
     expect(transition(accepted, 'release', volunteer, now)).toEqual(task)
-    expect(transition(accepted, 'failedPickup', volunteer, now).status).toBe('cancelled')
+    expect(transition(accepted, 'failedPickup', volunteer, now)).toEqual(task)
     expect(transition(accepted, 'cancel', requester, now).status).toBe('cancelled')
     expect(transition(accepted, 'release', volunteer, expiresAt(task)).status).toBe('expired')
   })
@@ -34,8 +34,25 @@ describe('request lifecycle', () => {
     expect(statusAt(task, expiresAt(task))).toBe('expired')
     expect(() => transition(task, 'accept', volunteer, expiresAt(task))).toThrow()
     expect(statusAt(handed, now + 43_200_000)).toBe('unconfirmed')
-    expect(() => transition(handed, 'confirm', requester, now + 43_200_000)).toThrow()
     expect(earnedCredit(handed, [], now)).toBeNull()
+  })
+  it('lets a requester confirm late, but not after a week', () => {
+    expect(transition(handed, 'confirm', requester, now + 43_200_000).status).toBe('completed')
+    expect(() => transition(handed, 'confirm', requester, now + 7 * 86_400_000)).toThrow()
+    expect(() => transition(handed, 'confirm', volunteer, now + 43_200_000)).toThrow()
+  })
+  it('lapses an acceptance nobody collected and keeps a collected order open for a report', () => {
+    const late = expiresAt(task) + pickupGrace
+    expect(statusAt(accepted, late - 1)).toBe('accepted')
+    expect(statusAt(accepted, late)).toBe('expired')
+    expect(() => transition(accepted, 'collect', volunteer, late)).toThrow()
+    expect(canFetch([accepted, accepted], 'b', late)).toBe(true)
+    expect(statusAt(collected, expiresAt(task) + silence)).toBe('collected')
+    expect(matchedContact(collected, 'a', people, expiresAt(task) + silence)).toBeNull()
+    expect(transition(collected, 'dispute', requester, expiresAt(task) + silence).status).toBe('disputed')
+  })
+  it('frees the volunteer once the order is handed over', () => {
+    expect(canFetch([handed, handed], 'b', now)).toBe(true)
   })
   it('limits resolution to a coordinator', () => {
     const disputed = transition(collected, 'dispute', volunteer, now)
@@ -51,7 +68,7 @@ describe('request lifecycle', () => {
 
 describe('contact visibility', () => {
   it('projects public fields and shows only the matched counterpart on detail', () => {
-    expect(Object.keys(boardCard(accepted))).toEqual(['id','item','point','startsAt','endsAt','priority'])
+    expect(Object.keys(boardCard(accepted))).toEqual(['id','item','source','point','startsAt','endsAt','priority'])
     expect(matchedContact(accepted, 'a', people, now)).toEqual({ name: 'b', phone: 'FAKE-b' })
     expect(matchedContact(collected, 'b', people, now)?.phone).toBe('FAKE-a')
     expect(matchedContact(accepted, 'c', people, now)).toBeNull()
@@ -92,8 +109,16 @@ describe('structured inputs', () => {
   it('validates request fields, eligible pickup and time order', () => {
     expect(requestInput.parse(input).priority).toBe(true)
     for (const change of [{ otp: 'example' }, { reason: 'private' }, { prepaidAndEligible: false },
-      { endsAt: now }, { point: 'Personal room' }])
+      { endsAt: now }, { point: 'Personal room' }, { source: 'Off campus' }])
       expect(requestInput.safeParse({ ...input, ...change }).success).toBe(false)
+  })
+  it('offers the thirty campus places and collects at the main gate unless told otherwise', () => {
+    expect(points).toHaveLength(30)
+    expect(new Set(points).size).toBe(30)
+    const rest: Record<string, unknown> = { ...input }
+    delete rest.source
+    expect(requestInput.parse(rest).source).toBe(mainGate)
+    expect(requestInput.parse({ ...input, source: 'PR Food Court', point: 'Ladies Hostel' }).source).toBe('PR Food Court')
   })
   it('requires consent, validates contact and defaults to private recognition', () => {
     const profile = { name: 'Demo', phone: '9000000000', consent: true }

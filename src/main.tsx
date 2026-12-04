@@ -27,7 +27,7 @@ function Mark() {
 
 const steps = [
   ['Post a pickup', 'Choose your item, arrival window and a public place to meet.'],
-  ['Meet the rider', 'A student already heading to the main gate volunteers to collect it.'],
+  ['Meet the rider', 'A student already heading that way volunteers to collect it.'],
   ['Hand it over', 'Meet on campus and confirm receipt. Your volunteer earns service credit.'],
 ]
 
@@ -41,7 +41,7 @@ function Landing() {
         <p className="lede">Can’t get to your order? A fellow {brand.college.name} student can pick it up from the main gate and meet you on campus.</p>
         <div className="heroActions"><Link className="button" to="/app">Open the app</Link><Link className="button ghost" to="/demo">Explore the demo</Link></div>
       </div>
-      <figure className="poster"><GateIllustration/><figcaption><span className="routeDot"/> Main gate <span className="line"/> <span className="routeDot end"/> Library entrance</figcaption></figure>
+      <figure className="poster"><GateIllustration/><figcaption><span className="routeDot"/> Main gate <span className="line"/> <span className="routeDot end"/> Central Library</figcaption></figure>
     </section>
     <section id="how" className="how"><div className="wrap">
       <h2>How a pickup works</h2>

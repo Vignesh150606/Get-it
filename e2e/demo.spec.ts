@@ -34,7 +34,7 @@ test('a judge posts, switches people, completes a pickup and earns a badge offli
   await expect(page.getByRole('button',{name:'WhatsApp',exact:true})).toBeDisabled()
   await expect(page.getByText('Delivery code safety')).toBeVisible()
   await shot('contact')
-  await page.getByRole('button',{name:'Collected at gate'}).click()
+  await page.getByRole('button',{name:'Mark collected'}).click()
   await page.getByRole('button',{name:'Handed over',exact:true}).click()
   await who.selectOption('Anu')
   await page.getByRole('button',{name:'Confirm received'}).click()

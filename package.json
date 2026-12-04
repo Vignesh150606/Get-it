@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "lint": "eslint src worker",
     "typecheck": "tsc --noEmit && tsc -p worker",
-    "test": "vitest run src && node --test tests/live.test.mjs",
+    "test": "vitest run src && node --test tests/live.test.mjs tests/abuse.test.mjs",
     "e2e": "playwright test"
   },
   "dependencies": {

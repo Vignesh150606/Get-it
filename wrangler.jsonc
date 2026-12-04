@@ -1,5 +1,6 @@
 {
-  "name": "get-it-campus-demo",
+  // A static preview only. Its name differs from the live app so a plain "wrangler deploy" cannot replace it.
+  "name": "get-it-static-preview",
   "compatibility_date": "2026-12-04",
   "workers_dev": true,
   "assets": {
