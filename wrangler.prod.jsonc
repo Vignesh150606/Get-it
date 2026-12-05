@@ -4,11 +4,13 @@
   "compatibility_date":"2026-12-04",
   "assets":{"directory":"./dist","not_found_handling":"single-page-application","run_worker_first":["/api/*"]},
   "ratelimits":[
-    {"name":"LIMIT_NETWORK","namespace_id":"7301","simple":{"limit":600,"period":60}},
-    {"name":"LIMIT_SIGNIN","namespace_id":"7302","simple":{"limit":60,"period":60}},
+    {"name":"LIMIT_NETWORK","namespace_id":"7301","simple":{"limit":3000,"period":60}},
+    {"name":"LIMIT_SIGNIN","namespace_id":"7302","simple":{"limit":600,"period":60}},
     {"name":"LIMIT_USER","namespace_id":"7303","simple":{"limit":60,"period":60}},
     {"name":"LIMIT_WRITE","namespace_id":"7304","simple":{"limit":20,"period":60}}
   ],
   "d1_databases":[{"binding":"DB","database_name":"get-it-campus","database_id":"5fd84d6b-011a-46ba-ad60-4feb953cf4f0","migrations_dir":"migrations"}],
+  // The Worker writes its own short log lines. Cloudflare's per-request records are switched off.
+  "observability":{"enabled":true,"head_sampling_rate":1,"logs":{"invocation_logs":false}},
   "keep_vars":true
 }

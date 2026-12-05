@@ -23,11 +23,13 @@ Misuse and crowding change, 4 December 2026: requested by the developer after lo
 | Pickups in hand at once (accepted or collected) / accepts per day | 2 / 8 |
 | Pickups given back or left to lapse per day before new accepts stop | 3. A pickup given back cannot be re-accepted by the same person that day |
 | Reports / profile saves / sign-ins per day | 5 / 20 / 20, with five signed-in devices at most |
-| Burst limits per minute | 600 per network address, 60 sign-in calls per address, 60 requests and 20 changes per person |
+| Burst limits per minute | 3000 per network address, 600 sign-in calls per address, 60 requests and 20 changes per person |
 
 Behaviour decisions: "failed pickup" now reopens the order, so only the requester or a coordinator cancels it. An acceptance with nothing collected lapses one hour after the pickup window. A collected order never closes by itself, because someone is holding it; its number is hidden 12 hours after the window and a report remains available. A handed-over order no longer occupies the volunteer, and the requester can confirm it for seven days. If an account with an open report is deleted, a scrambled form of its Google account ID blocks a return until the case closes without a block. Daily counts use the same scrambled form and are cleared after a day in small batches.
 
 Burst limits use Cloudflare's rate limit bindings, which are approximate and counted per location. Refused requests still count towards the free daily Worker request allowance, and a workers.dev address cannot stop a determined flood before it reaches the Worker.
+
+Shared network and logs, 5 December 2026 (developer approved, reversible): the per-address limits were raised from 600 and 60 to 3000 and 600 a minute, because students on campus Wi-Fi may share an address. In a local test with the old limits, 30 of 100 sign-ins from one address succeeded within a minute. Whether the campus network actually shares addresses is unverified. The higher limits give one abusive address more room; the per-person limits are unchanged. Workers Logs is switched on with Cloudflare's per-request records off. The Worker writes one line per request (method, path with pickup IDs masked, status and duration) and the error name and message when it fails unexpectedly. The request line holds no headers, query string, network address or account. What Cloudflare itself attaches to a stored entry is unverified, so one entry is to be checked in the dashboard after the first deploy.
 
 Campus places, 4 December 2026: the developer supplied thirty places inside the campus. A post names where to collect (main gate unless changed) and where to meet, both from that list in src/domain/rules.ts. The spelling "Biomedical & Chemical Block" and the grouping in the menus are editorial choices. Whether every listed spot is suitable for meeting is for the operator to confirm.
 

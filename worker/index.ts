@@ -80,10 +80,18 @@ async function route(req:Request,e:Env) {
   }
   throw new Failure(404,'Unavailable.')
 }
-export default {async fetch(req:Request,e:Env){
+async function respond(req:Request,e:Env){
   try{return await route(req,e)}catch(err){
     if(err instanceof Failure)return json({error:err.message},err.status)
     if(err instanceof ZodError||err instanceof SyntaxError)return json({error:'Check the submitted fields.'},400)
+    // The visitor sees a general message, so the cause is recorded for the operator.
+    console.error({error:err instanceof Error?err.name+': '+err.message:'Unknown error'})
     return json({error:'Live service is temporarily unavailable.'},503)
   }
+}
+export default {async fetch(req:Request,e:Env){
+  const start=Date.now(),res=await respond(req,e)
+  // One line per request. No query string, headers, network address or account, and pickup IDs are masked.
+  console.log({method:req.method,path:new URL(req.url).pathname.replace(/^(\/api\/requests\/)[^/]+/,'$1:id'),status:res.status,ms:Date.now()-start})
+  return res
 }}
